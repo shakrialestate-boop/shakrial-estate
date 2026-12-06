@@ -14,7 +14,7 @@ export default function ProjectFeature({ project, reversed = false }) {
   const path = projectPath(project);
 
   return (
-    <article className="grid gap-inset rounded-panel bg-surface p-inset lg:grid-cols-2">
+    <article id={`project-${project.slug}`} className="scroll-mt-header grid gap-inset rounded-panel bg-surface p-inset lg:grid-cols-2">
       <div className={cx('min-w-0 space-y-inset', reversed && 'lg:order-2')}>
         <Link to={path} viewTransition className="group block" aria-label={name}>
           <CardMedia photo={cover} art="tower" alt={name} ratio="aspect-property" />

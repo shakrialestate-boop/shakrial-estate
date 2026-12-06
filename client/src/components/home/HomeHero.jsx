@@ -11,8 +11,11 @@ export default function HomeHero() {
   return (
     <>
       <div className="relative h-hero-home min-h-hero-home overflow-hidden bg-navy pt-header text-hero-brown md:pt-[100px]">
-        <img src="/images/hero-house.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-bottom" />
-        <div className="container-page relative flex justify-center pt-4 lg:pt-6">
+        <picture>
+          <source media="(max-width: 767px)" srcSet="/images/hero-house-mobile.jpg" />
+          <img src="/images/hero-house.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-bottom" />
+        </picture>
+        <div className="container-page relative flex justify-center pt-hero-copy md:pt-4 lg:pt-6">
           <HeroCopy />
         </div>
       </div>

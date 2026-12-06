@@ -18,7 +18,7 @@ export default function HeroCopy() {
       <p className="mt-2 max-w-measure font-medium text-hero-brown-muted">{hero.text}</p>
       <div className="mt-3 flex flex-wrap justify-center gap-3">
         <Button variant="light" size="sm" to="/properties" iconAfter={TiltArrow} className="group">Explore Properties</Button>
-        {url && <Button variant="glass" size="sm" href={url} icon={MessageCircle}>WhatsApp Us</Button>}
+        {url && <Button variant="glass" size="sm" href={url} icon={MessageCircle} className="max-md:hidden">WhatsApp Us</Button>}
       </div>
     </div>
   );

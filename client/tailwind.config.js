@@ -77,6 +77,7 @@ export default {
       badge: v('badge'),
       navbar: v('navbar'),
       header: v('header-h'),
+      'hero-copy': v('hero-copy-mobile'),
       announcement: v('announcement'),
       sidebar: v('admin-sidebar'),
       'chat-w': v('chat-width'),
