@@ -14,7 +14,7 @@ export default function HeroCopy() {
   const url = useContact().wa(messages.general);
   return (
     <div className="flex flex-col items-center text-center">
-      <h1 className="max-w-measure-heading text-h2 font-medium font-semibold">{hero.title}</h1>
+      <h1 className="max-w-measure-heading text-h2 font-semibold">{hero.title}</h1>
       <p className="mt-2 max-w-measure font-medium text-hero-brown-muted">{hero.text}</p>
       <div className="mt-3 flex flex-wrap justify-center gap-3">
         <Button variant="light" size="sm" to="/properties" iconAfter={TiltArrow} className="group">Explore Properties</Button>

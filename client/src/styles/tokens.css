@@ -105,7 +105,7 @@
   --logo: 52px;
   --logo-sm: 44px;
   --hero-home-min: 560px;
-  --hero-copy-mobile: 13svh; /* pushes the home hero text down on phones, toward the house */
+  --hero-copy-mobile: max(0px, calc(13svh - 50px)); /* gap above the home hero text on phones */
   --hero-page: clamp(420px, 60svh, 520px);
   --icon: 20px;
   --icon-lg: 24px;

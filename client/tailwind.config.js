@@ -101,7 +101,7 @@ export default {
       small: type('small', '400'),
       label: type('label', '500'),
     },
-    fontWeight: { light: '300', regular: '400', medium: '500' },
+    fontWeight: { light: '300', regular: '400', medium: '500', semibold: '600' },
     lineHeight: { none: '1' },
     borderRadius: {
       none: '0',
