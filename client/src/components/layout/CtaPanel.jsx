@@ -1,11 +1,12 @@
 import { Calendar, MessageCircle, Phone } from 'lucide-react';
 import Section from '../ui/Section.jsx';
 import Button from '../ui/Button.jsx';
+import BannerCard from '../cards/BannerCard.jsx';
 import { contact } from '../../data/content.js';
 import { useContact } from '../../hooks/useContact.js';
 import { messages } from '../../lib/whatsapp.js';
 
-/** Navy closing panel. Hidden entirely when there is no phone or WhatsApp number. */
+/** Closing contact strip, same outlined banner as the other page strips. Hidden when there is no phone or WhatsApp number. */
 export default function CtaPanel() {
   const { call, wa } = useContact();
   const chat = wa(messages.general);
@@ -14,14 +15,17 @@ export default function CtaPanel() {
 
   return (
     <Section>
-      <div className="on-dark flex flex-col items-center gap-8 rounded-panel bg-navy p-panel text-center text-white">
-        <h2 className="text-h2">{contact.title}</h2>
-        <div className="flex flex-wrap justify-center gap-3">
-          {call && <Button variant="light" href={call} icon={Phone}>Call</Button>}
-          {chat && <Button variant="glass" href={chat} icon={MessageCircle}>WhatsApp</Button>}
-          {visit && <Button variant="glass" href={visit} icon={Calendar}>Book a Site Visit</Button>}
-        </div>
-      </div>
+      <BannerCard
+        title={contact.title}
+        text={contact.text}
+        action={
+          <div className="flex flex-wrap gap-3">
+            {call && <Button size="sm" href={call} icon={Phone}>Call</Button>}
+            {chat && <Button size="sm" variant="outline" href={chat} icon={MessageCircle}>WhatsApp</Button>}
+            {visit && <Button size="sm" variant="outline" href={visit} icon={Calendar}>Book a Site Visit</Button>}
+          </div>
+        }
+      />
     </Section>
   );
 }

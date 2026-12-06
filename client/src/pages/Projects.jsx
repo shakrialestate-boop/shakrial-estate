@@ -1,10 +1,10 @@
+import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import PageHero from '../components/layout/PageHero.jsx';
 import Section from '../components/ui/Section.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
 import Button from '../components/ui/Button.jsx';
-import Chip from '../components/ui/Chip.jsx';
 import StepFlow from '../components/project/StepFlow.jsx';
 import ProjectFeature from '../components/project/ProjectFeature.jsx';
 import PartnersBanner from '../components/project/PartnersBanner.jsx';
@@ -18,10 +18,17 @@ import { useTitle } from '../hooks/useTitle.js';
 export default function Projects() {
   useTitle('Projects');
   const { projects } = useSite();
-  const [params, setParams] = useSearchParams();
-  const selected = projects.find((p) => p.slug === params.get('project'))?.slug ?? '';
-  const visible = selected ? projects.filter((p) => p.slug === selected) : projects;
-  const select = (slug) => setParams(slug ? { project: slug } : {}, { replace: true });
+  const [params] = useSearchParams();
+  const linked = params.get('project');
+  // Project links (?project=slug) scroll to that project instead of filtering the list.
+  // Waits two frames so it runs after the layout's own scroll-to-top for new pages.
+  useEffect(() => {
+    if (!linked || !projects.length) return undefined;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => document.getElementById(`project-${linked}`)?.scrollIntoView({ block: 'start' }));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [linked, projects.length]);
   const chat = useContact().wa(messages.general);
   const { enquiry, howItWorks } = projectsPage;
 
@@ -34,19 +41,11 @@ export default function Projects() {
 
       <Section>
         {projects.length > 0 ? (
-          <>
-            {projects.length > 1 && (
-              <div role="group" aria-label="Choose a project" className="-mx-gutter mb-heading flex gap-2 overflow-x-auto px-gutter md:mx-0 md:flex-wrap md:px-0">
-                <Chip active={!selected} onClick={() => select('')}>All Projects</Chip>
-                {projects.map((p) => <Chip key={p.id} active={selected === p.slug} onClick={() => select(p.slug)}>{p.name}</Chip>)}
-              </div>
-            )}
-            <div className="space-y-grid">
-              {visible.map((project) => (
-                <ProjectFeature key={project.id} project={project} reversed={projects.indexOf(project) % 2 === 1} />
-              ))}
-            </div>
-          </>
+          <div className="space-y-grid">
+            {projects.map((project, i) => (
+              <ProjectFeature key={project.id} project={project} reversed={i % 2 === 1} />
+            ))}
+          </div>
         ) : (
           <div className="rounded-card bg-surface p-panel text-center">
             <p>Project details are being added. Contact us for prices and payment plans.</p>
