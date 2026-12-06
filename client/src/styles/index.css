@@ -1,0 +1,124 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-padding-top: var(--header-h);
+  }
+  body {
+    @apply bg-white font-sans text-body text-text antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* focus-ring token: 2px solid, 2px offset */
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-accent-on-dark);
+  }
+}
+
+@layer components {
+  /* 1344px of content, gutter outside it */
+  .container-page {
+    width: 100%;
+    max-width: calc(var(--container) + var(--gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  /* Two sections with the same background share one section-y */
+  section[data-tone='white'] + section[data-tone='white'],
+  section[data-tone='surface'] + section[data-tone='surface'] {
+    padding-top: 0;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  /* Footer content stays clear of the floating buttons */
+  .footer-clear {
+    padding-bottom: calc(var(--fab) + var(--space-12) + env(safe-area-inset-bottom, 0px));
+  }
+  /* Chat window opens above its button */
+  .chat-panel {
+    bottom: calc(var(--fab) + var(--space-6) + var(--space-4));
+  }
+  .fade-corner {
+    mask-image: linear-gradient(135deg, transparent 18%, black 58%);
+  }
+  /* A plain page title acts as the first section's heading, so that section starts right under it */
+  [data-hero-light] + section,
+  [data-hero-light] + .pt-section {
+    padding-top: 0;
+  }
+  /* Feathers every edge of a photo into its background, so no straight edge shows */
+  .fade-edges {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 30%, black 82%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, black 22%, black 80%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0%, black 30%, black 82%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, black 22%, black 80%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+/* Floating buttons sit above the mobile action bar */
+@media (max-width: 1023px) {
+  body.has-actionbar .above-actionbar {
+    bottom: calc(var(--actionbar) + var(--space-4));
+  }
+  body.has-actionbar .chat-panel {
+    bottom: calc(var(--actionbar) + var(--fab) + var(--space-8));
+  }
+}
+
+/* Keeps the footer clear of the fixed mobile action bar */
+@media (max-width: 1023px) {
+  body.has-actionbar {
+    padding-bottom: var(--actionbar);
+  }
+}
+
+.loops-paused [class*='animate-'] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .lift-on-hover:hover,
+  .group:hover .zoom-on-hover {
+    transform: none !important;
+  }
+}
+
+/* View transitions between pages: a short cross-fade with a small lift */
+@keyframes vt-out { to { opacity: 0; transform: translateY(calc(var(--lift) * -1)); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(var(--lift)); } }
+::view-transition-old(root) { animation: vt-out var(--duration-fast) var(--ease) both; }
+::view-transition-new(root) { animation: vt-in var(--duration-base) var(--ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Safe areas: floating buttons clear the home indicator and notches */
+.fab-safe { margin-bottom: env(safe-area-inset-bottom, 0px); }
+.pt-safe { padding-top: env(safe-area-inset-top, 0px); }

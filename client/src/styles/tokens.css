@@ -1,0 +1,164 @@
+/* Design tokens v0.2. The only file allowed to hold raw colours and sizes. */
+:root {
+  /* Colour */
+  --color-white: #ffffff;
+  --color-surface: #f4f4f4;
+  --color-border: #e4e4e4;
+  --color-border-strong: #8a8a8a;
+  --color-text: #111111;
+  --color-muted: #6b6b6b;
+  --color-blue: #1260a8;
+  --color-blue-hover: #0e4d87;
+  --color-navy: #0f1b2d;
+  --color-navy-hover: #1d2d47;
+  --color-on-dark-muted: #c5ccd6;
+  --color-accent-on-dark: #8fc2f2;
+  --color-hero-brown: #3b2a1e; /* home hero text over the sky photo */
+  --color-hero-brown-muted: #4f3a2b;
+  --color-whatsapp: #0f7a4a;
+  --color-error: #b42318;
+  --color-success: #17693a;
+  --color-overlay: rgb(15 27 45 / 0.6);
+  --color-glass: rgb(255 255 255 / 0.12); /* "glass" button fill */
+  /* Playful accents: text and icons on white or surface (all 4.5:1 or better).
+     Soft tints are backgrounds for badges and admin only, never page backgrounds. */
+  --color-pop-red: #c2362b;
+  --color-pop-yellow: #8a5d00;
+  --color-pop-yellow-mark: #f2b705; /* decorative marks only, never text */
+  --color-pop-green: #1e7a4c;
+  --color-pop-blue: #1260a8;
+  --color-pop-red-soft: #fdecea;
+  --color-pop-yellow-soft: #fff3d1;
+  --color-pop-green-soft: #e5f4ec;
+  --color-pop-blue-soft: #e8f1fb;
+  --scrim: linear-gradient(180deg, rgb(10 20 35 / 0.72) 0%, rgb(10 20 35 / 0.45) 45%, rgb(10 20 35 / 0.75) 100%);
+
+  /* Illustration colours: decorative only, never text */
+  --color-art-sky: #c9d6e3;
+  --color-art-mid: #8fa7bf;
+  --color-art-deep: #5d7893;
+  --color-art-light: #f6f8fa;
+  --color-art-line: #b9c6d3;
+  --color-art-green: #8fa98f;
+
+  /* Type */
+  --text-h1: clamp(32px, 4.6vw, 62px);
+  --leading-h1: 1.1;
+  --text-h2: clamp(24px, 3vw, 40px);
+  --leading-h2: 1.2;
+  --text-h3: clamp(20px, 2vw, 27px);
+  /* Card titles: property, project, team names */
+  --text-title: clamp(16px, 1.3vw, 19px);
+  --leading-title: 1.35;
+  /* Prices on cards */
+  --text-price: clamp(16px, 1.4vw, 20px);
+  --leading-price: 1.2;
+  --leading-h3: 1.3;
+  --text-body: 16px;
+  --leading-body: 1.75;
+  --text-small: 14px;
+  --leading-small: 1.6;
+  --text-label: 14px;
+  --leading-label: 1.4;
+  --measure: 65ch;
+  --measure-heading: 18em;
+
+  /* Spacing and layout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --section-y: clamp(64px, 8vw, 104px);
+  --container: 1344px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --grid-gap: 24px;
+  --card-inset: 12px;
+  --card-pad: 24px;
+  --panel-pad: clamp(24px, 4vw, 64px);
+  --heading-gap: clamp(32px, 4vw, 48px);
+
+  /* Shape, size, depth */
+  --radius-card: 28px;
+  --radius-panel: 36px;
+  --radius-image: 20px;
+  --radius-pill: 9999px;
+  --radius-field-multi: 20px;
+  --radius-chip: 10px; /* softly rounded small buttons, kept even inside the square UI scope */
+  --radius-sharp: 0px; /* admin panel and chat assistant: square corners */
+  --control: 52px;
+  --control-sm: 44px;
+  --fab: 60px;
+  --actionbar: calc(72px + env(safe-area-inset-bottom, 0px));
+  --badge: 32px;
+  --navbar: 72px;
+  --header-h: var(--navbar); /* navbar plus announcement bar, measured at runtime */
+  --announcement: 44px;
+  --admin-sidebar: 264px;
+  --chat-width: 384px;
+  --chat-height: min(640px, 75dvh);
+  --logo: 52px;
+  --logo-sm: 44px;
+  --hero-home-min: 560px;
+  --hero-page: clamp(420px, 60svh, 520px);
+  --icon: 20px;
+  --icon-lg: 24px;
+  --icon-chip: 40px; /* tinted square behind a playful icon */
+  --kbd: 24px; /* keyboard shortcut hint */
+  --border-width: 1px;
+  --shadow-raised: 0 8px 24px rgb(15 27 45 / 0.1);
+  --shadow-float: 0 16px 48px rgb(15 27 45 / 0.18);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 200ms;
+  --duration-base: 300ms;
+  --duration-image: 600ms;
+  --lift: -4px;
+  --zoom: 1.04;
+  --hero-scroll: 2.5; /* 250vh of pinned scroll, in screen heights */
+  --loop-slow: 24s;
+  --loop-base: 8s;
+  --loop-fast: 3s;
+  --loop-distance: 8px;
+  --duration-sheet: 320ms; /* menu and chat sheets: CSS transitions, so they reverse mid-way */
+  --toast-time: 6s; /* undo window */
+  --shimmer: 1.4s; /* skeleton pulse */
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --navbar: 88px;
+  }
+}
+
+/* Continuous (squircle) corners where the browser supports them.
+   A squircle looks smaller than a circle arc, so the radius grows to compensate. */
+@supports (corner-shape: squircle) {
+  :root {
+    --radius-card: 44px;
+    --radius-panel: 56px;
+    --radius-image: 32px;
+    --radius-field-multi: 32px;
+  }
+  .rounded-card,
+  .rounded-panel,
+  .rounded-image,
+  .rounded-multi {
+    corner-shape: squircle;
+  }
+}
+
+/* Square UI scope: admin panel and chat assistant */
+.ui-sharp {
+  --radius-card: var(--radius-sharp);
+  --radius-panel: var(--radius-sharp);
+  --radius-image: var(--radius-sharp);
+  --radius-pill: var(--radius-sharp);
+  --radius-field-multi: var(--radius-sharp);
+}

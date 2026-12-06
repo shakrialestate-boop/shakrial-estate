@@ -1,0 +1,127 @@
+/**
+ * Fixed page copy (headings and short texts from the approved layouts).
+ * Business data (listings, projects, contacts, team...) comes from the API, edited in admin.
+ */
+export const brand = { name: 'Shakrial Estate & Builders', shortName: 'Shakrial', descriptor: 'Estate & Builders' };
+
+export const navLinks = [
+  { label: 'Home', to: '/' },
+  { label: 'Properties', to: '/properties' },
+  { label: 'Projects', to: '/projects' },
+  { label: 'Services', to: '/services' },
+  { label: 'About', to: '/about' },
+  { label: 'Team', to: '/team', needs: 'team' },
+];
+
+export const footerColumns = [
+  {
+    title: 'Explore',
+    links: [
+      { label: 'Properties', to: '/properties' },
+      { label: 'Projects', to: '/projects' },
+      { label: 'Payment Plans', to: '/payment-plans', needs: 'projects' },
+      { label: 'Services', to: '/services' },
+      { label: 'About', to: '/about' },
+      { label: 'Team', to: '/team', needs: 'team' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'Sell or Rent Out Your Property', to: '/sell' },
+      { label: 'Contact', to: '/contact' },
+      { label: 'FAQs', to: '/faqs', needs: 'faqs' },
+      { label: 'Privacy Policy', to: '/privacy' },
+    ],
+  },
+];
+
+export const hero = {
+  title: 'Turning Your Property Dreams into Reality.',
+  text: 'Buy, sell, rent and build with confidence in Islamabad and Rawalpindi.',
+};
+
+/* Placeholder photos supplied by SeniByte. Replace with the client's own photos before launch. */
+export const heroPhotos = {
+  main: { url: '/images/villa-pool.webp', blurhash: 'LfK2FvxaRjog%%NdxZt8.TWCM{WC', alt: 'Modern white villa with a pool' },
+  second: { url: '/images/villa-terrace.webp', blurhash: 'LTH.mQt8RjkDTOX9ogt7S8t7WBof', alt: 'Modern house with large glass doors' },
+};
+
+export const homePhotos = {
+  curved: { url: '/images/home-curved-terrace.webp', alt: 'Modern home with a curved glass terrace' },
+  carport: { url: '/images/home-modern-carport.webp', alt: 'Modern two-storey home with a carport at dusk' },
+  wavy: { url: '/images/wavy-building.webp', alt: 'Curved white apartment building' },
+  stages: { url: '/images/build-stages.webp', alt: 'One building shown from foundation to grey structure to finished home' },
+  evening: { url: '/images/house-evening.webp', alt: 'Modern stone and wood house at sunset' },
+};
+
+export const buildSteps = [
+  { id: 'foundation', title: 'Foundation', text: 'Groundwork and footings that carry the whole building.' },
+  { id: 'structure', title: 'Grey structure', text: 'Columns and floor slabs rise, one level at a time.' },
+  { id: 'finishing', title: 'Finishing', text: 'Walls, windows and final details complete the tower.' },
+];
+
+export const servicesIntro = {
+  title: 'Our Services',
+  text: 'We help with buy, rent and sale properties & plots, paperwork, arrange legal help when required, and book site visits at your time.',
+};
+
+export const whyChooseUs = {
+  trust: {
+    title: 'Trust & Transparency',
+    text: 'Clear information before you commit. We tell you what we would tell family, so every decision is an informed one.',
+  },
+  quality: {
+    title: 'Quality & Excellence',
+    text: 'Care in every project we build and every deal we handle, from the first site visit to the final handover.',
+  },
+  satisfaction: { title: 'Customer Satisfaction', text: 'Guidance that continues until your work is done.' },
+  local: {
+    title: 'Local Market Expertise',
+    text: 'Working in Islamabad and Rawalpindi since 2002, we help you compare societies, prices and plots with confidence.',
+  },
+};
+
+export const siteVisit = {
+  title: 'Documentation and site visits, handled',
+  text: 'We help with paperwork, arrange legal help when required, and book site visits at your time.',
+};
+
+export const contact = {
+  title: "Looking to Buy, Sell or Build? Let's Talk.",
+  text: 'Our team is here to help you find the right property in Islamabad and Rawalpindi.',
+  submit: 'Inquire',
+};
+
+export const propertiesPage = {
+  title: 'Find Your Property',
+  text: 'Houses, apartments, plots and commercial spaces for sale and rent.',
+  listTitle: 'All Listed Properties',
+  pageSize: 9,
+  sell: { title: 'Sell or Rent Out Your Property', text: 'Share your property details and our team will contact you.', action: 'Submit My Property' },
+};
+
+export const projectsPage = {
+  title: 'Modern Living and Business Addresses',
+  text: 'Residential and commercial high-rise projects by Shakrial Estate & Builders.',
+  enquiry: {
+    title: "Interested in a Project? Let's Talk.",
+    text: 'Ask us for the price or payment plan, or book a site visit at your time.',
+    submit: 'Get Payment Plan',
+  },
+  howItWorks: ['Tell us your need', 'Shortlist', 'Site visit', 'Documentation', 'Handover'],
+};
+
+export const aboutPage = {
+  title: 'About Shakrial Estate & Builders',
+  introTitle: 'Working in Real Estate Since 2002',
+  whyTitle: 'Why Clients Choose Shakrial',
+  teamTitle: 'The People Behind Your Property Decisions',
+  teamPreview: 4,
+  officesTitle: 'Visit Our Offices',
+};
+
+export const teamPage = {
+  title: 'Our Team',
+  text: 'The people behind your property decisions in Islamabad and Rawalpindi.',
+};

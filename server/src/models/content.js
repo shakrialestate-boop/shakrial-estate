@@ -1,0 +1,74 @@
+import mongoose from 'mongoose';
+import { assetSchema, clean } from './shared.js';
+
+const opts = { timestamps: true, ...clean };
+
+export const TeamMember = mongoose.model(
+  'TeamMember',
+  new mongoose.Schema(
+    {
+      name: { type: String, required: true, trim: true },
+      designation: { type: String, default: '', trim: true },
+      city: { type: String, default: '', trim: true },
+      phone: { type: String, default: '', trim: true },
+      photo: { type: assetSchema, default: null },
+      order: { type: Number, default: 0 },
+      published: { type: Boolean, default: true },
+    },
+    opts,
+  ),
+);
+
+export const Service = mongoose.model(
+  'Service',
+  new mongoose.Schema(
+    {
+      title: { type: String, required: true, trim: true },
+      description: { type: String, default: '' },
+      order: { type: Number, default: 0 },
+      published: { type: Boolean, default: true },
+    },
+    opts,
+  ),
+);
+
+export const Faq = mongoose.model(
+  'Faq',
+  new mongoose.Schema(
+    {
+      question: { type: String, required: true, trim: true },
+      answer: { type: String, required: true },
+      order: { type: Number, default: 0 },
+      published: { type: Boolean, default: true },
+    },
+    opts,
+  ),
+);
+
+export const Partner = mongoose.model(
+  'Partner',
+  new mongoose.Schema(
+    {
+      name: { type: String, required: true, trim: true },
+      logo: { type: assetSchema, default: null },
+      url: { type: String, default: '' },
+      order: { type: Number, default: 0 },
+      published: { type: Boolean, default: true },
+    },
+    opts,
+  ),
+);
+
+export const Announcement = mongoose.model(
+  'Announcement',
+  new mongoose.Schema(
+    {
+      text: { type: String, required: true, trim: true },
+      linkLabel: { type: String, default: '' },
+      linkUrl: { type: String, default: '' },
+      order: { type: Number, default: 0 },
+      published: { type: Boolean, default: true },
+    },
+    opts,
+  ),
+);

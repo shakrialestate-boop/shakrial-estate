@@ -1,0 +1,157 @@
+/**
+ * API tests against a real MongoDB (database "shakrial_test", dropped at the start).
+ * Needs MongoDB running locally: npm test
+ */
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import sharp from 'sharp';
+import fs from 'node:fs';
+import path from 'node:path';
+import request from 'supertest';
+import bcrypt from 'bcryptjs';
+
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET ||= 'test-secret-that-is-long-enough-for-the-check-0123456789';
+const { connectDb, disconnectDb } = await import('../src/db.js');
+const { createApp } = await import('../src/app.js');
+const { default: Admin } = await import('../src/models/Admin.js');
+const { UPLOAD_DIR } = await import('../src/lib/storage.js');
+const mongoose = (await import('mongoose')).default;
+
+const uri = (process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/shakrial_test');
+let app;
+let agent;
+
+before(async () => {
+  await connectDb(uri);
+  await mongoose.connection.dropDatabase();
+  await Admin.create({ email: 'admin@test.local', passwordHash: await bcrypt.hash('CorrectHorse123', 4) });
+  app = createApp();
+  agent = request.agent(app);
+});
+after(disconnectDb);
+
+test('admin routes need a login', async () => {
+  const res = await request(app).get('/api/admin/properties');
+  assert.equal(res.status, 401);
+});
+
+test('wrong password is rejected, right one sets an httpOnly cookie', async () => {
+  assert.equal((await agent.post('/api/auth/login').send({ email: 'admin@test.local', password: 'nope' })).status, 401);
+  const res = await agent.post('/api/auth/login').send({ email: 'ADMIN@test.local', password: 'CorrectHorse123' });
+  assert.equal(res.status, 200);
+  const cookie = res.headers['set-cookie'].join(';');
+  assert.match(cookie, /HttpOnly/i);
+  assert.match(cookie, /SameSite=Strict/i);
+  assert.equal((await agent.get('/api/auth/me')).body.email, 'admin@test.local');
+});
+
+test('cross-site writes are blocked', async () => {
+  const res = await agent.post('/api/admin/services').set('Origin', 'https://evil.example').send({ title: 'X service' });
+  assert.equal(res.status, 403);
+});
+
+test('property: validation, ID, publish filter and public feed', async () => {
+  const bad = await agent.post('/api/admin/properties').send({ title: 'x' });
+  assert.equal(bad.status, 400);
+  assert.ok(bad.body.issues.some((i) => i.path === 'purpose'));
+
+  const made = await agent.post('/api/admin/properties').send({
+    title: 'Test House', purpose: 'sale', type: 'house', city: 'Islamabad', beds: '4', price: '', features: ['Garden', ''],
+    mapUrl: 'javascript:alert(1)',
+  });
+  assert.equal(made.status, 400, 'javascript: links are refused');
+
+  const ok = await agent.post('/api/admin/properties').send({
+    title: 'Test House', purpose: 'sale', type: 'house', city: 'Islamabad', beds: '4', price: '', features: ['Garden', ''],
+  });
+  assert.equal(ok.status, 201);
+  assert.match(ok.body.ref, /^SH-\d+$/);
+  assert.equal(ok.body.price, null);
+  assert.equal(ok.body.beds, 4);
+  assert.deepEqual(ok.body.features, ['Garden']);
+
+  await agent.post('/api/admin/properties').send({ title: 'Hidden one', purpose: 'rent', type: 'apartment', city: 'Rawalpindi', published: false });
+  const site = await request(app).get('/api/site');
+  assert.equal(site.status, 200);
+  assert.deepEqual(site.body.properties.map((p) => p.title), ['Test House']);
+  assert.equal(site.body.properties[0].isSample, undefined);
+});
+
+test('project needs a price or payment plan before publishing', async () => {
+  const draft = await agent.post('/api/admin/projects').send({ name: 'Time Square Residence' });
+  assert.equal(draft.status, 201);
+  assert.equal(draft.body.slug, 'time-square-residence');
+  const live = await agent.put(`/api/admin/projects/${draft.body.id}`).send({ name: 'Time Square Residence', published: true });
+  assert.equal(live.status, 400);
+  const fixed = await agent.put(`/api/admin/projects/${draft.body.id}`).send({ name: 'Time Square Residence', published: true, paymentPlan: ['25% down'] });
+  assert.equal(fixed.status, 200);
+  assert.equal(fixed.body.slug, 'time-square-residence');
+});
+
+test('PATCH updates one field and still enforces the rules', async () => {
+  const p = await agent.post('/api/admin/projects').send({ name: 'Patch Project' });
+  assert.equal((await agent.patch(`/api/admin/projects/${p.body.id}`).send({ published: true })).status, 400);
+  const ok = await agent.patch(`/api/admin/projects/${p.body.id}`).send({ price: 'PKR 1 Crore', published: true });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.name, 'Patch Project');
+  assert.equal(ok.body.published, true);
+});
+
+test('at most 10 FAQs', async () => {
+  for (let i = 0; i < 10; i += 1) {
+    assert.equal((await agent.post('/api/admin/faqs').send({ question: `Question ${i}?`, answer: 'Answer' })).status, 201);
+  }
+  assert.equal((await agent.post('/api/admin/faqs').send({ question: 'One more?', answer: 'No' })).status, 400);
+});
+
+test('settings: WhatsApp number is cleaned and validated', async () => {
+  const bad = await agent.put('/api/admin/settings').send({ whatsappNumber: '123' });
+  assert.equal(bad.status, 400);
+  const ok = await agent.put('/api/admin/settings').send({ whatsappNumber: '+92 300 000 0000', phones: ['+92 300 0000000'] });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.whatsappNumber, '923000000000');
+  assert.equal((await request(app).get('/api/site')).body.settings.whatsappNumber, '923000000000');
+});
+
+test('image upload is converted to WebP; removed photos are deleted', async () => {
+  const png = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#88aacc' } }).png().toBuffer();
+  const up = await agent.post('/api/admin/uploads?kind=image').attach('file', png, 'photo.png');
+  assert.equal(up.status, 201);
+  assert.match(up.body.url, /\.webp$/);
+  assert.ok(up.body.blurhash.length > 10, 'blurhash returned');
+  const file = path.join(UPLOAD_DIR, path.basename(up.body.url));
+  const meta = await sharp(file).metadata();
+  assert.equal(meta.width, 2000);
+
+  const notPdf = await agent.post('/api/admin/uploads?kind=document').attach('file', png, 'brochure.pdf');
+  assert.equal(notPdf.status, 400);
+
+  const p = await agent.post('/api/admin/properties').send({ title: 'With photo', purpose: 'rent', type: 'house', city: 'Islamabad', photos: [up.body] });
+  assert.equal(p.status, 201);
+  const cleared = await agent.put(`/api/admin/properties/${p.body.id}`).send({ ...p.body, photos: [] });
+  assert.equal(cleared.status, 200);
+  assert.equal(fs.existsSync(file), false, 'file removed from storage');
+});
+
+test('more than 8 photos is refused', async () => {
+  const photos = Array.from({ length: 9 }, (_, i) => ({ url: `/uploads/x${i}.webp`, publicId: '' }));
+  const res = await agent.post('/api/admin/properties').send({ title: 'Too many', purpose: 'sale', type: 'house', city: 'Islamabad', photos });
+  assert.equal(res.status, 400);
+});
+
+test('password change logs out the old session', async () => {
+  const other = request.agent(app);
+  await other.post('/api/auth/login').send({ email: 'admin@test.local', password: 'CorrectHorse123' });
+  assert.equal((await agent.post('/api/auth/password').send({ current: 'CorrectHorse123', next: 'NewPassword456' })).status, 204);
+  assert.equal((await other.get('/api/auth/me')).status, 401);
+  assert.equal((await agent.get('/api/auth/me')).status, 200);
+  await agent.post('/api/auth/logout');
+  assert.equal((await agent.get('/api/auth/me')).status, 401);
+});
+
+test('unknown API path is a JSON 404', async () => {
+  const res = await request(app).get('/api/nothing-here');
+  assert.equal(res.status, 404);
+  assert.equal(res.body.error, 'Not found');
+});

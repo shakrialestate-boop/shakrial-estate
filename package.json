@@ -1,0 +1,20 @@
+{
+  "name": "shakrial-website",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shakrial Estate & Builders website: React client, Express API, MongoDB",
+  "scripts": {
+    "setup": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "seed": "npm run seed --prefix server",
+    "seed:demo": "npm run seed:demo --prefix server",
+    "seed:demo:clear": "npm run seed:demo:clear --prefix server",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "test": "npm test --prefix server && npm test --prefix client",
+    "check:tokens": "npm run check:tokens --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
