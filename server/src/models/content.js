@@ -83,6 +83,8 @@ export const CompletedProject = mongoose.model(
       completedIn: { type: String, default: '', trim: true }, // e.g. "2021"
       description: { type: String, default: '' },
       photos: { type: [assetSchema], default: [] },
+      socials: { type: [new mongoose.Schema({ platform: String, url: String }, { _id: false })], default: [] },
+      onHome: { type: Boolean, default: false }, // also shown on the home page
       order: { type: Number, default: 0 },
       published: { type: Boolean, default: true },
     },

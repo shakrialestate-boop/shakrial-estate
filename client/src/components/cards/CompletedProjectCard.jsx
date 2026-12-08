@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { BadgeCheck, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import Card from '../ui/Card.jsx';
+import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import CardMedia from './CardMedia.jsx';
 import { cx } from '../../lib/cx.js';
+import { safeUrl } from '../../lib/links.js';
+import { socialLabel } from '../../lib/social.js';
 
 const arrow = 'absolute top-1/2 flex size-control-sm -translate-y-1/2 items-center justify-center rounded-pill bg-white text-text shadow-raised';
 
@@ -13,6 +16,7 @@ const arrow = 'absolute top-1/2 flex size-control-sm -translate-y-1/2 items-cent
  */
 export default function CompletedProjectCard({ project }) {
   const { name, location, completedIn, description, photos = [] } = project;
+  const socials = (project.socials ?? []).filter((s) => safeUrl(s.url));
   const [index, setIndex] = useState(0);
   const many = photos.length > 1;
   const move = (step) => setIndex((current) => (current + step + photos.length) % photos.length);
@@ -38,6 +42,13 @@ export default function CompletedProjectCard({ project }) {
         {location && <p className="flex items-center gap-1 text-small text-muted"><Icon as={MapPin} className="text-pop-red" />{location}</p>}
         {description && <p className="whitespace-pre-line text-small text-muted">{description}</p>}
       </div>
+      {socials.length > 0 && (
+        <ul aria-label={`${name} on social media`} className="mt-auto flex flex-wrap gap-2 md:px-3 md:pb-3">
+          {socials.map((s, i) => (
+            <li key={`${s.platform}-${i}`}><Button href={s.url} size="sm" variant="outline">{socialLabel(s.platform)}</Button></li>
+          ))}
+        </ul>
+      )}
     </Card>
   );
 }

@@ -82,11 +82,12 @@ export const resources = {
   completedProjects: {
     icon: BadgeCheck,
     tone: 'green',
+    status: (p) => (p.onHome ? { label: 'Home page', tone: 'yellow' } : null),
     title: 'Completed Projects',
     singular: 'completed project',
     endpoint: '/admin/completed-projects',
     publicPath: () => '/projects#completed',
-    help: 'Finished projects, shown on the Projects page to build trust. They have no page of their own.',
+    help: 'Finished projects, shown on the Projects page to build trust. They have no page of their own. Tick "Show on the home page" on up to 3 to feature them there too (lowest order first).',
     columns: [
       { label: '#', value: (p) => p.order },
       { label: 'Name', value: (p) => p.name, main: true },
@@ -99,7 +100,16 @@ export const resources = {
       { name: 'completedIn', label: 'Completed in', type: 'text', help: 'Year or date, e.g. 2021.' },
       { name: 'description', label: 'Short description', type: 'textarea', rows: 3, help: 'Optional. A line or two, e.g. "12-storey residential tower, 96 apartments handed over."' },
       { name: 'photos', label: 'Photos', type: 'images', max: MAX_PHOTOS, help: `Up to ${MAX_PHOTOS}. The first photo is the cover; visitors can step through the rest.` },
+      {
+        name: 'socials', label: 'Social media links', type: 'objectList', max: 10, itemLabel: 'Social link',
+        help: 'Optional. Pages or posts about this project, shown as buttons on its card.',
+        fields: [
+          { name: 'platform', label: 'Platform', type: 'select', options: Object.entries(socialPlatforms), default: 'facebook' },
+          { name: 'url', label: 'Link', type: 'text', help: 'Full link, e.g. https://facebook.com/yourpage' },
+        ],
+      },
       order,
+      { name: 'onHome', label: 'Show on the home page', type: 'checkbox', default: false },
       published(),
     ],
   },
