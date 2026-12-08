@@ -1,6 +1,20 @@
+/**
+ * wa.me needs the international number without "+" or leading zeros. Admins often type
+ * the local form, so Pakistani numbers are converted:
+ * "0300 1234567" / "300-1234567" / "+92 300 1234567" / "0092..." → "923001234567".
+ */
+export function whatsappDigits(number) {
+  let digits = String(number ?? '').replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2); // 0092... international prefix
+  if (/^03\d{9}$/.test(digits)) return `92${digits.slice(1)}`; // 03XX XXXXXXX local mobile
+  if (/^3\d{9}$/.test(digits)) return `92${digits}`; // 3XX XXXXXXX without the 0
+  if (/^920\d{10}$/.test(digits)) return `92${digits.slice(3)}`; // +92 (0)3XX...
+  return digits;
+}
+
 /** Returns a wa.me link, or null when no number is set (callers then hide the control). */
 export function whatsappUrl(number, message = '') {
-  const digits = String(number ?? '').replace(/\D/g, '');
+  const digits = whatsappDigits(number);
   if (!digits) return null;
   return message ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : `https://wa.me/${digits}`;
 }
