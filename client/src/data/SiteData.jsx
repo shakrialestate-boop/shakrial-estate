@@ -9,6 +9,11 @@ const REVALIDATE_AFTER = 30 * 1000;
 
 const empty = { settings: {}, properties: [], projects: [], team: [], services: [], faqs: [], partners: [], announcements: [] };
 
+// Content saved at build time by scripts/snapshot.js (static-site deploys only).
+// The glob is empty when the file does not exist, so dev and server builds still work.
+const snapshotModule = Object.values(import.meta.glob('./snapshot.json', { eager: true, import: 'default' }))[0];
+const snapshot = snapshotModule ? { ...empty, ...snapshotModule } : null;
+
 function readCache() {
   try {
     const raw = localStorage.getItem(KEY);
@@ -26,14 +31,15 @@ function writeCache(data) {
 }
 
 /**
- * Stale-while-revalidate: shows the last copy from this browser at once, then fetches
+ * Stale-while-revalidate: shows the last copy from this browser (or, on a first visit,
+ * the build-time snapshot) at once, then fetches
  * GET /api/site in the background and swaps in fresh content. Refetches when the tab
  * becomes visible again after 30 seconds.
  */
 export function SiteDataProvider({ children }) {
   const [state, setState] = useState(() => {
-    const cached = readCache();
-    return cached ? { status: 'ready', data: cached } : { status: 'loading', data: empty };
+    const initial = readCache() || snapshot;
+    return initial ? { status: 'ready', data: initial } : { status: 'loading', data: empty };
   });
   const last = useRef(0);
 
