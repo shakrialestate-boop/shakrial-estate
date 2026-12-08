@@ -17,7 +17,13 @@ export default function Contact() {
     <>
       <PageHero title="Contact Us" text={contact.text} art="villa">
         {phones.map((p) => <Button key={p} variant="primary" href={telUrl(p)} icon={Phone}>{p}</Button>)}
-        {emails.map((e) => <Button key={e} variant="outline" href={`mailto:${e}`} icon={Mail}>{e}</Button>)}
+        {/* Long addresses must not push past a phone screen: smaller on phones, and may wrap */}
+        {emails.map((e) => (
+          <Button key={e} variant="outline" href={`mailto:${e}`} icon={Mail}
+            className="max-w-full max-sm:px-5 max-sm:text-small [&>span]:min-w-0 [&>span]:break-all [&>span]:leading-tight">
+            {e}
+          </Button>
+        ))}
       </PageHero>
       <div className="pt-section"><ContactPanel /></div>
       {offices.length > 0 && (
