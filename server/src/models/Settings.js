@@ -1,8 +1,9 @@
 import mongoose from 'mongoose';
 import { assetSchema, clean } from './shared.js';
 
+const social = new mongoose.Schema({ platform: String, url: String }, { _id: false });
 const office = new mongoose.Schema(
-  { name: String, address: String, timings: String, phone: String, mapUrl: String },
+  { name: String, address: String, timings: String, phone: String, mapUrl: String, socials: { type: [social], default: [] } },
   { _id: false },
 );
 const stat = new mongoose.Schema({ value: String, label: String }, { _id: false });

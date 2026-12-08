@@ -2,6 +2,7 @@
 import { Briefcase, Building2, Handshake, HelpCircle, Landmark, Megaphone, Users } from 'lucide-react';
 import { MAX_PHOTOS } from '../components/ui/Gallery.jsx';
 import { formatPkrShort, typeLabels } from '../lib/listings.js';
+import { socialPlatforms } from '../lib/social.js';
 
 const order = { name: 'order', label: 'Order', type: 'number', help: 'Lower numbers show first.', default: 0 };
 const published = (label = 'Show on website', def = true) => ({ name: 'published', label, type: 'checkbox', default: def });
@@ -65,6 +66,14 @@ export const resources = {
       { name: 'amenities', label: 'Amenities', type: 'list', help: 'Optional. One per line.' },
       { name: 'description', label: 'Description', type: 'textarea' },
       { name: 'brochure', label: 'Brochure (PDF)', type: 'file' },
+      {
+        name: 'links', label: 'Page links', type: 'objectList', max: 10, itemLabel: 'Link',
+        help: 'Optional. Buttons shown on the project, e.g. "Location map" or "Floor plans".',
+        fields: [
+          { name: 'title', label: 'Link title', type: 'text', help: 'Button text, e.g. Location map' },
+          { name: 'url', label: 'Link', type: 'text', help: 'A full https:// link, or a page on this site such as /contact' },
+        ],
+      },
       { name: 'photos', label: 'Photos', type: 'images', max: MAX_PHOTOS, help: `Up to ${MAX_PHOTOS}. The first photo is the cover.` },
       order,
       published('Show on website', false),
@@ -179,6 +188,14 @@ export const settingsSections = [
           { name: 'timings', label: 'Working days and hours', type: 'text' },
           { name: 'phone', label: 'Phone', type: 'text' },
           { name: 'mapUrl', label: 'Google Maps link', type: 'text' },
+          {
+            name: 'socials', label: 'Social media links', type: 'objectList', max: 10, itemLabel: 'Social link',
+            help: 'Optional. Shown as buttons on this office card.',
+            fields: [
+              { name: 'platform', label: 'Platform', type: 'select', options: Object.entries(socialPlatforms), default: 'facebook' },
+              { name: 'url', label: 'Link', type: 'text', help: 'Full link, e.g. https://facebook.com/yourpage' },
+            ],
+          },
         ],
       },
     ],

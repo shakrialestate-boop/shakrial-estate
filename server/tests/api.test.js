@@ -114,6 +114,36 @@ test('settings: WhatsApp number is cleaned and validated', async () => {
   assert.equal((await request(app).get('/api/site')).body.settings.whatsappNumber, '923000000000');
 });
 
+test('settings: office social links are saved, empty rows dropped, unknown platforms rejected', async () => {
+  const bad = await agent.put('/api/admin/settings').send({
+    whatsappNumber: '', offices: [{ name: 'Head Office', socials: [{ platform: 'myspace', url: 'https://example.com' }] }],
+  });
+  assert.equal(bad.status, 400);
+  assert.ok(bad.body.issues.some((i) => i.path === 'offices.0.socials.0.platform'));
+
+  const ok = await agent.put('/api/admin/settings').send({
+    whatsappNumber: '',
+    offices: [{ name: 'Head Office', socials: [{ platform: 'facebook', url: 'https://facebook.com/shakrial' }, { platform: 'instagram', url: '' }] }],
+  });
+  assert.equal(ok.status, 200);
+  const office = (await request(app).get('/api/site')).body.settings.offices[0];
+  assert.deepEqual(office.socials, [{ platform: 'facebook', url: 'https://facebook.com/shakrial' }]);
+});
+
+test('project: page links need a title and a link; empty rows are dropped', async () => {
+  const base = { name: 'Links Tower', price: 'PKR 1 Crore', published: true };
+  const bad = await agent.post('/api/admin/projects').send({ ...base, links: [{ title: '', url: '' }, { title: '', url: '/contact' }] });
+  assert.equal(bad.status, 400);
+  assert.ok(bad.body.issues.some((i) => i.path === 'links.1.title'));
+
+  const made = await agent.post('/api/admin/projects').send({
+    ...base, links: [{ title: 'Location map', url: 'https://maps.google.com/?q=x' }, { title: '', url: '' }, { title: 'Contact', url: '/contact' }],
+  });
+  assert.equal(made.status, 201);
+  const project = (await request(app).get('/api/site')).body.projects.find((p) => p.name === 'Links Tower');
+  assert.deepEqual(project.links, [{ title: 'Location map', url: 'https://maps.google.com/?q=x' }, { title: 'Contact', url: '/contact' }]);
+});
+
 test('image upload is converted to WebP; removed photos are deleted', async () => {
   const png = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#88aacc' } }).png().toBuffer();
   const up = await agent.post('/api/admin/uploads?kind=image').attach('file', png, 'photo.png');
@@ -155,3 +185,4 @@ test('unknown API path is a JSON 404', async () => {
   assert.equal(res.status, 404);
   assert.equal(res.body.error, 'Not found');
 });
+

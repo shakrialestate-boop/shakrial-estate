@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MAX_FAQS, MAX_OFFICES, MAX_PHOTOS } from './models/shared.js';
+import { MAX_FAQS, MAX_OFFICE_SOCIALS, MAX_OFFICES, MAX_PHOTOS, MAX_PROJECT_LINKS, SOCIAL_PLATFORMS } from './models/shared.js';
 
 const text = (max = 200) => z.string().trim().max(max);
 const longText = (max = 5000) => z.string().max(max);
@@ -19,6 +19,28 @@ const asset = z.object({
   alt: text(200).default(''),
   blurhash: text(120).default(''),
 });
+// Social media links of one office. Rows without a link are dropped.
+const officeSocials = z
+  .array(z.object({ platform: z.enum(SOCIAL_PLATFORMS, { errorMap: () => ({ message: 'Choose a platform' }) }), url: link.default('') }))
+  .max(MAX_OFFICE_SOCIALS, `At most ${MAX_OFFICE_SOCIALS} social links per office`)
+  .default([])
+  .transform((items) => items.filter((s) => s.url));
+
+// Extra pages shown on a project. Empty rows are dropped; a link needs both a title and a URL.
+const projectLinks = z
+  .array(z.object({ title: text(60).default(''), url: link.default('') }))
+  .max(MAX_PROJECT_LINKS, `At most ${MAX_PROJECT_LINKS} links`)
+  .default([])
+  // Checked before empty rows are dropped, so the error points at the row on screen
+  .superRefine((items, ctx) => {
+    items.forEach((l, i) => {
+      if (!l.title && !l.url) return;
+      if (!l.title) ctx.addIssue({ code: 'custom', path: [i, 'title'], message: 'Add a title for this link' });
+      if (!l.url) ctx.addIssue({ code: 'custom', path: [i, 'url'], message: 'Add the link' });
+    });
+  })
+  .transform((items) => items.filter((l) => l.title || l.url));
+
 const optionalNumber = z.preprocess(
   (v) => (v === '' || v === undefined ? null : v),
   z.coerce.number().min(0).max(1e13).nullable(),
@@ -60,6 +82,7 @@ export const schemas = {
       amenities: list().default([]),
       description: longText().default(''),
       brochure: asset.nullable().default(null),
+      links: projectLinks,
       photos: z.array(asset).max(MAX_PHOTOS, `At most ${MAX_PHOTOS} photos`).default([]),
       order,
       published: z.boolean().default(false),
@@ -130,6 +153,7 @@ export const schemas = {
           timings: text(150).default(''),
           phone: text(40).default(''),
           mapUrl: link.default(''),
+          socials: officeSocials,
         }),
       )
       .max(MAX_OFFICES, `At most ${MAX_OFFICES} offices`)

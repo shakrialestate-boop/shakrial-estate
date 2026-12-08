@@ -1,4 +1,4 @@
-import { Calendar, Download, MessageCircle } from 'lucide-react';
+import { Calendar, Download, ExternalLink, MessageCircle } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import { useContact } from '../../hooks/useContact.js';
 import { absoluteUrl, projectPath, safeUrl } from '../../lib/links.js';
@@ -12,6 +12,7 @@ export default function ProjectActions({ project }) {
   const chat = wa(composeMessage('Hello, I am interested in this project.', { Project: project.name, Link: link }));
   const visit = wa(composeMessage(messages.siteVisit, { Project: project.name, Link: link }));
   const brochure = safeUrl(project.brochure?.url);
+  const pages = (project.links ?? []).filter((l) => l.title && safeUrl(l.url));
 
   return (
     <div className="space-y-3">
@@ -22,6 +23,18 @@ export default function ProjectActions({ project }) {
         {brochure && <Button size="sm" variant="outline" icon={Download} href={brochure} target="_blank" rel="noopener noreferrer">Brochure</Button>}
         {visit && <Button size="sm" variant="outline" icon={Calendar} href={visit}>Book a Site Visit</Button>}
       </div>
+      {pages.length > 0 && (
+        <ul aria-label={`More about ${project.name}`} className="flex flex-wrap gap-3">
+          {pages.map((l, i) => (
+            <li key={`${l.url}-${i}`}>
+              {/* Pages on this site open in place; other sites open in a new tab */}
+              {l.url.startsWith('/')
+                ? <Button size="sm" variant="outline" to={l.url}>{l.title}</Button>
+                : <Button size="sm" variant="outline" iconAfter={ExternalLink} href={l.url}>{l.title}</Button>}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
