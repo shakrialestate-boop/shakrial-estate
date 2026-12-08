@@ -159,6 +159,23 @@ test('completed projects: validation, show/hide and public feed', async () => {
   assert.equal((await agent.delete(`/api/admin/completed-projects/${made.body.id}`)).status, 204);
 });
 
+test('completed projects: home page flag and social links', async () => {
+  const bad = await agent.post('/api/admin/completed-projects').send({ name: 'Social Tower', socials: [{ platform: 'myspace', url: 'https://a.b' }] });
+  assert.equal(bad.status, 400);
+  const made = await agent.post('/api/admin/completed-projects').send({
+    name: 'Social Tower', onHome: true,
+    socials: [{ platform: 'instagram', url: 'https://instagram.com/p/abc' }, { platform: 'facebook', url: '' }],
+  });
+  assert.equal(made.status, 201);
+  const item = (await request(app).get('/api/site')).body.completedProjects.find((p) => p.name === 'Social Tower');
+  assert.equal(item.onHome, true);
+  assert.deepEqual(item.socials, [{ platform: 'instagram', url: 'https://instagram.com/p/abc' }]);
+  const plain = await agent.post('/api/admin/completed-projects').send({ name: 'Plain Tower' });
+  assert.equal(plain.body.onHome, false);
+  await agent.delete(`/api/admin/completed-projects/${made.body.id}`);
+  await agent.delete(`/api/admin/completed-projects/${plain.body.id}`);
+});
+
 test('image upload is converted to WebP; removed photos are deleted', async () => {
   const png = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#88aacc' } }).png().toBuffer();
   const up = await agent.post('/api/admin/uploads?kind=image').attach('file', png, 'photo.png');

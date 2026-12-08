@@ -19,10 +19,10 @@ const asset = z.object({
   alt: text(200).default(''),
   blurhash: text(120).default(''),
 });
-// Social media links of one office. Rows without a link are dropped.
-const officeSocials = z
+// Social media links (offices, completed projects). Rows without a link are dropped.
+const socialLinks = z
   .array(z.object({ platform: z.enum(SOCIAL_PLATFORMS, { errorMap: () => ({ message: 'Choose a platform' }) }), url: link.default('') }))
-  .max(MAX_OFFICE_SOCIALS, `At most ${MAX_OFFICE_SOCIALS} social links per office`)
+  .max(MAX_OFFICE_SOCIALS, `At most ${MAX_OFFICE_SOCIALS} social links`)
   .default([])
   .transform((items) => items.filter((s) => s.url));
 
@@ -99,6 +99,8 @@ export const schemas = {
     completedIn: text(30).default(''),
     description: longText(1000).default(''),
     photos: z.array(asset).max(MAX_PHOTOS, `At most ${MAX_PHOTOS} photos`).default([]),
+    socials: socialLinks,
+    onHome: z.boolean().default(false),
     order,
     published: z.boolean().default(true),
   }),
@@ -163,7 +165,7 @@ export const schemas = {
           timings: text(150).default(''),
           phone: text(40).default(''),
           mapUrl: link.default(''),
-          socials: officeSocials,
+          socials: socialLinks,
         }),
       )
       .max(MAX_OFFICES, `At most ${MAX_OFFICES} offices`)
