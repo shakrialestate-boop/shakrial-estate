@@ -93,6 +93,16 @@ export const schemas = {
       message: 'Add a price or a payment plan before publishing',
     }),
 
+  completedProject: z.object({
+    name: text(120).min(2, 'Name is required'),
+    location: text(200).default(''),
+    completedIn: text(30).default(''),
+    description: longText(1000).default(''),
+    photos: z.array(asset).max(MAX_PHOTOS, `At most ${MAX_PHOTOS} photos`).default([]),
+    order,
+    published: z.boolean().default(true),
+  }),
+
   team: z.object({
     name: text(100).min(2, 'Name is required'),
     designation: text(100).default(''),

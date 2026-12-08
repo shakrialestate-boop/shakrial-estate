@@ -7,7 +7,7 @@ import { MAX_FAQS, schemas } from '../validation.js';
 import Property from '../models/Property.js';
 import Project from '../models/Project.js';
 import Settings, { getSettings } from '../models/Settings.js';
-import { Announcement, Faq, Partner, Service, TeamMember } from '../models/content.js';
+import { Announcement, CompletedProject, Faq, Partner, Service, TeamMember } from '../models/content.js';
 import uploads from './uploads.js';
 import { redeployOnWrite } from '../lib/redeploy.js';
 
@@ -29,6 +29,7 @@ router.use(
     prepare: async (data, existing) => ({ ...data, slug: data.slug || existing?.slug || slugify(data.name) || `project-${Date.now()}` }),
   }),
 );
+router.use('/completed-projects', crudRouter(CompletedProject, { schema: schemas.completedProject }));
 router.use('/team', crudRouter(TeamMember, { schema: schemas.team }));
 router.use('/services', crudRouter(Service, { schema: schemas.service }));
 router.use(

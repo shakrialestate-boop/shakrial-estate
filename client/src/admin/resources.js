@@ -1,5 +1,5 @@
 /** What each admin section edits. Field types are rendered by fields/FormField.jsx. */
-import { Briefcase, Building2, Handshake, HelpCircle, Landmark, Megaphone, Users } from 'lucide-react';
+import { BadgeCheck, Briefcase, Building2, Handshake, HelpCircle, Landmark, Megaphone, Users } from 'lucide-react';
 import { MAX_PHOTOS } from '../components/ui/Gallery.jsx';
 import { formatPkrShort, typeLabels } from '../lib/listings.js';
 import { socialPlatforms } from '../lib/social.js';
@@ -77,6 +77,30 @@ export const resources = {
       { name: 'photos', label: 'Photos', type: 'images', max: MAX_PHOTOS, help: `Up to ${MAX_PHOTOS}. The first photo is the cover.` },
       order,
       published('Show on website', false),
+    ],
+  },
+  completedProjects: {
+    icon: BadgeCheck,
+    tone: 'green',
+    title: 'Completed Projects',
+    singular: 'completed project',
+    endpoint: '/admin/completed-projects',
+    publicPath: () => '/projects#completed',
+    help: 'Finished projects, shown on the Projects page to build trust. They have no page of their own.',
+    columns: [
+      { label: '#', value: (p) => p.order },
+      { label: 'Name', value: (p) => p.name, main: true },
+      { label: 'Completed', value: (p) => p.completedIn },
+      { label: 'Location', value: (p) => p.location },
+    ],
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', required: true },
+      { name: 'location', label: 'Location', type: 'text' },
+      { name: 'completedIn', label: 'Completed in', type: 'text', help: 'Year or date, e.g. 2021.' },
+      { name: 'description', label: 'Short description', type: 'textarea', rows: 3, help: 'Optional. A line or two, e.g. "12-storey residential tower, 96 apartments handed over."' },
+      { name: 'photos', label: 'Photos', type: 'images', max: MAX_PHOTOS, help: `Up to ${MAX_PHOTOS}. The first photo is the cover; visitors can step through the rest.` },
+      order,
+      published(),
     ],
   },
   team: {

@@ -72,3 +72,20 @@ export const Announcement = mongoose.model(
     opts,
   ),
 );
+
+/** Finished projects shown on the Projects page for trust. No page of their own. */
+export const CompletedProject = mongoose.model(
+  'CompletedProject',
+  new mongoose.Schema(
+    {
+      name: { type: String, required: true, trim: true },
+      location: { type: String, default: '', trim: true },
+      completedIn: { type: String, default: '', trim: true }, // e.g. "2021"
+      description: { type: String, default: '' },
+      photos: { type: [assetSchema], default: [] },
+      order: { type: Number, default: 0 },
+      published: { type: Boolean, default: true },
+    },
+    opts,
+  ),
+);
