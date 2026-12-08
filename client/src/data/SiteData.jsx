@@ -7,7 +7,7 @@ const SiteContext = createContext(null);
 const KEY = 'shakrial-site-v2';
 const REVALIDATE_AFTER = 30 * 1000;
 
-const empty = { settings: {}, properties: [], projects: [], team: [], services: [], faqs: [], partners: [], announcements: [] };
+const empty = { settings: {}, properties: [], projects: [], completedProjects: [], team: [], services: [], faqs: [], partners: [], announcements: [] };
 
 // Content saved at build time by scripts/snapshot.js (static-site deploys only).
 // The glob is empty when the file does not exist, so dev and server builds still work.

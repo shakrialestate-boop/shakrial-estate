@@ -110,6 +110,10 @@ export const projectsPage = {
     submit: 'Get Payment Plan',
   },
   howItWorks: ['Tell us your need', 'Shortlist', 'Site visit', 'Documentation', 'Handover'],
+  completed: {
+    title: 'Completed Projects',
+    text: 'Projects we have built and handed over to their owners.',
+  },
 };
 
 export const aboutPage = {

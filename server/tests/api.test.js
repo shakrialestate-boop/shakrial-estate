@@ -144,6 +144,21 @@ test('project: page links need a title and a link; empty rows are dropped', asyn
   assert.deepEqual(project.links, [{ title: 'Location map', url: 'https://maps.google.com/?q=x' }, { title: 'Contact', url: '/contact' }]);
 });
 
+test('completed projects: validation, show/hide and public feed', async () => {
+  assert.equal((await agent.post('/api/admin/completed-projects').send({ name: '' })).status, 400);
+  const made = await agent.post('/api/admin/completed-projects').send({ name: 'Old Tower', location: 'Islamabad', completedIn: '2019' });
+  assert.equal(made.status, 201);
+  assert.equal(made.body.published, true);
+  let feed = (await request(app).get('/api/site')).body.completedProjects;
+  assert.deepEqual(feed.map((p) => [p.name, p.completedIn]), [['Old Tower', '2019']]);
+  assert.equal('published' in feed[0], false);
+
+  assert.equal((await agent.patch(`/api/admin/completed-projects/${made.body.id}`).send({ published: false })).status, 200);
+  feed = (await request(app).get('/api/site')).body.completedProjects;
+  assert.equal(feed.length, 0);
+  assert.equal((await agent.delete(`/api/admin/completed-projects/${made.body.id}`)).status, 204);
+});
+
 test('image upload is converted to WebP; removed photos are deleted', async () => {
   const png = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#88aacc' } }).png().toBuffer();
   const up = await agent.post('/api/admin/uploads?kind=image').attach('file', png, 'photo.png');

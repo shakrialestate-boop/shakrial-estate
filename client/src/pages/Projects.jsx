@@ -7,6 +7,7 @@ import SectionHeading from '../components/ui/SectionHeading.jsx';
 import Button from '../components/ui/Button.jsx';
 import StepFlow from '../components/project/StepFlow.jsx';
 import ProjectFeature from '../components/project/ProjectFeature.jsx';
+import CompletedProjectCard from '../components/cards/CompletedProjectCard.jsx';
 import PartnersBanner from '../components/project/PartnersBanner.jsx';
 import ContactPanel from '../components/home/ContactPanel.jsx';
 import { projectsPage } from '../data/content.js';
@@ -17,7 +18,7 @@ import { useTitle } from '../hooks/useTitle.js';
 
 export default function Projects() {
   useTitle('Projects');
-  const { projects } = useSite();
+  const { projects, completedProjects } = useSite();
   const [params] = useSearchParams();
   const linked = params.get('project');
   // Project links (?project=slug) scroll to that project instead of filtering the list.
@@ -52,6 +53,15 @@ export default function Projects() {
           </div>
         )}
       </Section>
+
+      {completedProjects.length > 0 && (
+        <Section id="completed" className="scroll-mt-header">
+          <SectionHeading title={projectsPage.completed.title} text={projectsPage.completed.text} />
+          <div className="grid gap-grid md:grid-cols-2 lg:grid-cols-3">
+            {completedProjects.map((project) => <CompletedProjectCard key={project.id} project={project} />)}
+          </div>
+        </Section>
+      )}
 
       <PartnersBanner />
 
