@@ -27,3 +27,8 @@ export const clean = {
     },
   },
 };
+
+/** Platforms an office can link to. Keep in step with client/src/lib/social.js. */
+export const SOCIAL_PLATFORMS = ['facebook', 'instagram', 'youtube', 'tiktok', 'linkedin', 'x', 'threads', 'snapchat', 'website'];
+export const MAX_OFFICE_SOCIALS = 10;
+export const MAX_PROJECT_LINKS = 10;

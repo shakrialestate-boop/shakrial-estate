@@ -4,6 +4,7 @@ import Button from '../../components/ui/Button.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import { cx } from '../../lib/cx.js';
 import { discardUpload, uploadFile } from './Uploader.js';
+import { emptyValue } from '../formState.js';
 
 const inputClass = 'h-control w-full rounded-pill border border-border-strong bg-white px-6 text-body text-text aria-[invalid=true]:border-error';
 const areaClass = 'w-full rounded-multi border border-border-strong bg-white px-6 py-4 text-body text-text aria-[invalid=true]:border-error';
@@ -119,14 +120,15 @@ function SingleFileInput({ value, onChange, saved, kind }) {
 
 function ObjectListInput({ field, value, onChange, issues, path }) {
   const update = (index, key, v) => onChange(value.map((item, i) => (i === index ? { ...item, [key]: v } : item)));
-  const blank = Object.fromEntries(field.fields.map((f) => [f.name, '']));
+  // New rows use each field's empty value: [] for nested lists, the default option for selects
+  const blank = Object.fromEntries(field.fields.map((f) => [f.name, emptyValue(f)]));
   return (
     <div className="space-y-4">
       {value.map((item, index) => (
         <fieldset key={index} className="space-y-4 rounded-card border p-card">
           <legend className="px-2 text-label">{field.itemLabel} {index + 1}</legend>
           {field.fields.map((sub) => (
-            <FormField key={sub.name} field={sub} path={`${path}.${index}.${sub.name}`} value={item[sub.name] ?? ''}
+            <FormField key={sub.name} field={sub} path={`${path}.${index}.${sub.name}`} value={item[sub.name] ?? emptyValue(sub)}
               onChange={(v) => update(index, sub.name, v)} issues={issues} saved={new Set()} />
           ))}
           <Button size="sm" variant="outline" icon={Trash2} onClick={() => onChange(value.filter((_, i) => i !== index))}>Remove</Button>
