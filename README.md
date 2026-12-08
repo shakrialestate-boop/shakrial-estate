@@ -73,6 +73,23 @@ The two hero photos in `client/public/images/` are placeholders you supplied (55
 In production the server refuses to start without Cloudinary keys and a strong `JWT_SECRET`.
 Files in `server/uploads` are for development only: most hosts wipe them on redeploy.
 
+### Optional: instant public site on Render's free plan
+
+Free web services sleep after 15 minutes idle and take ~30 s to wake. To avoid that wait,
+serve the public site from a Render **Static Site** (never sleeps) and keep the web service
+above for the API and admin panel.
+
+- Static Site: root directory `client`, build command `npm ci && npm run build`, publish directory `dist`.
+  - Environment: `SNAPSHOT_API_URL=https://<api-service>.onrender.com`. The build saves
+    `GET /api/site` into the bundle (`client/scripts/snapshot.js`), so the first page shows
+    real content at once; the live API then refreshes it in the background.
+  - Redirects/Rewrites, in this order:
+    1. `/api/*` → `https://<api-service>.onrender.com/api/*` (Rewrite)
+    2. `/*` → `/index.html` (Rewrite)
+- Web service: add `CLIENT_ORIGIN=https://<static-site>.onrender.com` (plus your custom domain,
+  comma separated) so admin saves pass the origin check, and `STATIC_DEPLOY_HOOK_URL=<static
+  site's deploy hook>` so admin edits rebuild the snapshot automatically.
+
 ## 5. Structure
 
 ```

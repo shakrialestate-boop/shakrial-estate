@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/snapshot.js",
     "build": "vite build",
     "preview": "vite preview",
     "check:tokens": "node scripts/check-tokens.js",

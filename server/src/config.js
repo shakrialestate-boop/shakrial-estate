@@ -16,6 +16,8 @@ export const config = {
   jwtSecret: env.JWT_SECRET || '',
   clientOrigins: (env.CLIENT_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean),
   trustProxy: env.TRUST_PROXY === '1',
+  // Render deploy hook URL of the static site; called after admin edits to refresh its snapshot
+  staticDeployHook: env.STATIC_DEPLOY_HOOK_URL || '',
   cloudinary: {
     cloudName: env.CLOUDINARY_CLOUD_NAME || '',
     apiKey: env.CLOUDINARY_API_KEY || '',

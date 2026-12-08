@@ -9,6 +9,7 @@ import Project from '../models/Project.js';
 import Settings, { getSettings } from '../models/Settings.js';
 import { Announcement, Faq, Partner, Service, TeamMember } from '../models/content.js';
 import uploads from './uploads.js';
+import { redeployOnWrite } from '../lib/redeploy.js';
 
 const slugify = (value) =>
   value.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
@@ -17,6 +18,8 @@ const router = Router();
 router.use(requireAdmin);
 
 router.use('/uploads', uploads);
+// Content changes below this line rebuild the static site's snapshot (uploads alone do not)
+router.use(redeployOnWrite);
 
 router.use('/properties', crudRouter(Property, { schema: schemas.property, sort: { updatedAt: -1 } }));
 router.use(
