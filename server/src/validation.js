@@ -115,6 +115,20 @@ export const schemas = {
     published: z.boolean().default(true),
   }),
 
+  society: z.object({
+    name: text(120).min(2, 'Name is required'),
+    kind: z.enum(['society', 'sector']).default('society'),
+    location: text(120).default(''),
+    photo: asset.nullable().default(null),
+    consultantName: text(100).min(2, "Consultant's name is required"),
+    // Digits, spaces, dashes and a leading + only; at least 10 digits so WhatsApp and Call work
+    consultantPhone: text(40)
+      .refine((v) => /^\+?[\d\s-]+$/.test(v) && v.replace(/\D/g, '').length >= 10, 'Enter the full mobile number, e.g. 0300 1234567')
+      .refine((v) => v.replace(/\D/g, '').length <= 15, 'This number is too long'),
+    order,
+    published: z.boolean().default(true),
+  }),
+
   service: z.object({
     title: text(100).min(2, 'Title is required'),
     description: longText(1000).default(''),

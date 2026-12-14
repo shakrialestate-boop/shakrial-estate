@@ -7,7 +7,7 @@ import { MAX_FAQS, schemas } from '../validation.js';
 import Property from '../models/Property.js';
 import Project from '../models/Project.js';
 import Settings, { getSettings } from '../models/Settings.js';
-import { Announcement, CompletedProject, Faq, Partner, Service, TeamMember } from '../models/content.js';
+import { Announcement, CompletedProject, Faq, Partner, Service, Society, TeamMember } from '../models/content.js';
 import uploads from './uploads.js';
 import { redeployOnWrite } from '../lib/redeploy.js';
 
@@ -31,6 +31,7 @@ router.use(
 );
 router.use('/completed-projects', crudRouter(CompletedProject, { schema: schemas.completedProject }));
 router.use('/team', crudRouter(TeamMember, { schema: schemas.team }));
+router.use('/societies', crudRouter(Society, { schema: schemas.society }));
 router.use('/services', crudRouter(Service, { schema: schemas.service }));
 router.use(
   '/faqs',

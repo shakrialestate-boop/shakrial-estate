@@ -30,6 +30,7 @@ export function composeMessage(intro, fields = {}) {
 export const messages = {
   general: 'Hello, I would like to know more about your properties.',
   siteVisit: 'Hello, I would like to book a site visit.',
+  society: (name, link) => composeMessage(`Hello, I am interested in property in ${name}. Please share the details.`, { Link: link }),
   project: (name, link) => composeMessage(`Hello, please share the price or payment plan for ${name}.`, { Link: link }),
   property: ({ title, ref }, link) => composeMessage('Hello, I am interested in this property.', { Property: title, ID: ref, Link: link }),
 };

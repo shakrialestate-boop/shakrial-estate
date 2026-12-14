@@ -1,5 +1,5 @@
 /** What each admin section edits. Field types are rendered by fields/FormField.jsx. */
-import { BadgeCheck, Briefcase, Building2, Handshake, HelpCircle, Landmark, Megaphone, Users } from 'lucide-react';
+import { BadgeCheck, Briefcase, Building2, Handshake, HelpCircle, Landmark, MapPinned, Megaphone, Users } from 'lucide-react';
 import { MAX_PHOTOS } from '../components/ui/Gallery.jsx';
 import { formatPkrShort, typeLabels } from '../lib/listings.js';
 import { socialPlatforms } from '../lib/social.js';
@@ -110,6 +110,33 @@ export const resources = {
       },
       order,
       { name: 'onHome', label: 'Show on the home page', type: 'checkbox', default: false },
+      published(),
+    ],
+  },
+  societies: {
+    icon: MapPinned,
+    tone: 'blue',
+    title: 'Societies & Sectors',
+    singular: 'society or sector',
+    endpoint: '/admin/societies',
+    publicPath: () => '/societies',
+    help: 'Societies and sectors you deal in, each with its own consultant. "Contact Consultant" on the website opens WhatsApp with that consultant, not the office number. The first 6 (lowest order first) also show on the home page.',
+    status: (s) => (s.photo?.url ? null : { label: 'No photo', tone: 'yellow' }),
+    columns: [
+      { label: '#', value: (s) => s.order },
+      { label: 'Name', value: (s) => s.name, main: true },
+      { label: 'Type', value: (s) => (s.kind === 'sector' ? 'Sector' : 'Society') },
+      { label: 'Consultant', value: (s) => s.consultantName },
+      { label: 'Number', value: (s) => s.consultantPhone },
+    ],
+    fields: [
+      { name: 'name', label: 'Society or sector name', type: 'text', required: true, help: 'e.g. DHA Phase 2, Bahria Town Phase 8, G-13.' },
+      { name: 'kind', label: 'Type', type: 'select', options: [['society', 'Society'], ['sector', 'Sector']], default: 'society' },
+      { name: 'location', label: 'City or area', type: 'text', help: 'Optional, e.g. Islamabad.', suggestions: ['Islamabad', 'Rawalpindi'] },
+      { name: 'photo', label: 'Photo', type: 'image', help: 'Landscape photo of the society or its gate. Best size 1200 × 800 pixels (3:2), at least 900 × 600. JPG, PNG or WebP, up to 10 MB. It is cropped to fill the card, so keep the main subject in the centre.' },
+      { name: 'consultantName', label: "Consultant's name", type: 'text', required: true },
+      { name: 'consultantPhone', label: "Consultant's mobile number", type: 'text', required: true, help: 'Must be on WhatsApp. e.g. 0300 1234567 or +92 300 1234567. Visitors message and call this number.' },
+      order,
       published(),
     ],
   },

@@ -8,6 +8,7 @@ export const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Properties', to: '/properties' },
   { label: 'Projects', to: '/projects' },
+  { label: 'Societies', to: '/societies', needs: 'societies' },
   { label: 'Services', to: '/services' },
   { label: 'About', to: '/about' },
   { label: 'Team', to: '/team', needs: 'team' },
@@ -20,6 +21,7 @@ export const footerColumns = [
       { label: 'Properties', to: '/properties' },
       { label: 'Projects', to: '/projects' },
       { label: 'Payment Plans', to: '/payment-plans', needs: 'projects' },
+      { label: 'Societies & Sectors', to: '/societies', needs: 'societies' },
       { label: 'Services', to: '/services' },
       { label: 'About', to: '/about' },
       { label: 'Team', to: '/team', needs: 'team' },
@@ -114,6 +116,14 @@ export const projectsPage = {
     title: 'Completed Projects',
     text: 'Projects we have built and handed over to their owners.',
   },
+};
+
+export const societiesPage = {
+  title: 'Societies & Sectors We Deal In',
+  homeTitle: 'Societies & Sectors We Deal In',
+  text: 'Each area has its own consultant who knows it well. Contact them directly for plots, houses and prices there.',
+  empty: 'The list of societies and sectors is being added. Contact us and we will connect you with the right consultant.',
+  homeLimit: 6,
 };
 
 export const aboutPage = {
