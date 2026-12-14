@@ -91,3 +91,24 @@ export const CompletedProject = mongoose.model(
     opts,
   ),
 );
+
+/**
+ * A society or sector we deal in, with the consultant who handles it.
+ * "Contact consultant" on the site messages this consultant, not the office number.
+ */
+export const Society = mongoose.model(
+  'Society',
+  new mongoose.Schema(
+    {
+      name: { type: String, required: true, trim: true },
+      kind: { type: String, enum: ['society', 'sector'], default: 'society' },
+      location: { type: String, default: '', trim: true }, // e.g. "Islamabad"
+      photo: { type: assetSchema, default: null },
+      consultantName: { type: String, required: true, trim: true },
+      consultantPhone: { type: String, required: true, trim: true },
+      order: { type: Number, default: 0 },
+      published: { type: Boolean, default: true },
+    },
+    opts,
+  ),
+);

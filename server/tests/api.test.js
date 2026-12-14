@@ -176,6 +176,24 @@ test('completed projects: home page flag and social links', async () => {
   await agent.delete(`/api/admin/completed-projects/${plain.body.id}`);
 });
 
+test('societies: consultant details are required and reach the public feed', async () => {
+  assert.equal((await agent.post('/api/admin/societies').send({ name: 'DHA Phase 2', consultantName: 'Ali' })).status, 400);
+  assert.equal((await agent.post('/api/admin/societies').send({ name: 'DHA Phase 2', consultantName: 'Ali', consultantPhone: '0300' })).status, 400);
+  assert.equal((await agent.post('/api/admin/societies').send({ name: 'DHA Phase 2', consultantName: 'Ali', consultantPhone: 'call me' })).status, 400);
+  const made = await agent.post('/api/admin/societies').send({ name: 'DHA Phase 2', kind: 'society', location: 'Islamabad', consultantName: 'Ali Khan', consultantPhone: '0300 1234567' });
+  assert.equal(made.status, 201);
+  const sector = await agent.post('/api/admin/societies').send({ name: 'G-13', kind: 'sector', consultantName: 'Sara', consultantPhone: '+92 321-7654321', order: 1 });
+  assert.equal(sector.status, 201);
+  let feed = (await request(app).get('/api/site')).body.societies;
+  assert.deepEqual(feed.map((s) => [s.name, s.kind, s.consultantPhone]), [['DHA Phase 2', 'society', '0300 1234567'], ['G-13', 'sector', '+92 321-7654321']]);
+  assert.equal('published' in feed[0], false);
+  assert.equal((await agent.patch(`/api/admin/societies/${sector.body.id}`).send({ published: false })).status, 200);
+  feed = (await request(app).get('/api/site')).body.societies;
+  assert.equal(feed.length, 1);
+  await agent.delete(`/api/admin/societies/${made.body.id}`);
+  await agent.delete(`/api/admin/societies/${sector.body.id}`);
+});
+
 test('image upload is converted to WebP; removed photos are deleted', async () => {
   const png = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#88aacc' } }).png().toBuffer();
   const up = await agent.post('/api/admin/uploads?kind=image').attach('file', png, 'photo.png');

@@ -6,6 +6,7 @@ import Landing from './pages/Landing.jsx';
 import Properties from './pages/Properties.jsx';
 import PropertyDetail from './pages/PropertyDetail.jsx';
 import Projects from './pages/Projects.jsx';
+import Societies from './pages/Societies.jsx';
 import PaymentPlans from './pages/PaymentPlans.jsx';
 import Services from './pages/Services.jsx';
 import About from './pages/About.jsx';
@@ -35,6 +36,7 @@ export const routes = (
       <Route path="properties/:id" element={<PropertyDetail />} />
       <Route path="projects" element={<Projects />} />
       <Route path="projects/:id" element={<OldProjectLink />} />
+      <Route path="societies" element={<Societies />} />
       <Route path="payment-plans" element={<PaymentPlans />} />
       <Route path="services" element={<Services />} />
       <Route path="about" element={<About />} />
