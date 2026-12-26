@@ -30,7 +30,8 @@ export const footerColumns = [
   {
     title: 'Company',
     links: [
-      { label: 'Sell or Rent Out Your Property', to: '/sell' },
+      { label: 'Apply Now', to: '/apply' },
+      { label: 'Sell or Rent Out Your Property', to: '/apply?need=sell' },
       { label: 'Contact', to: '/contact' },
       { label: 'FAQs', to: '/faqs', needs: 'faqs' },
       { label: 'Privacy Policy', to: '/privacy' },
@@ -84,15 +85,8 @@ export const whyChooseUs = {
   },
 };
 
-export const siteVisit = {
-  title: 'Documentation and site visits, handled',
-  text: 'We help with paperwork, arrange legal help when required, and book site visits at your time.',
-};
-
 export const contact = {
-  title: "Looking to Buy, Sell or Build? Let's Talk.",
   text: 'Our team is here to help you find the right property in Islamabad and Rawalpindi.',
-  submit: 'Inquire',
 };
 
 export const propertiesPage = {
@@ -100,17 +94,11 @@ export const propertiesPage = {
   text: 'Houses, apartments, plots and commercial spaces for sale and rent.',
   listTitle: 'All Listed Properties',
   pageSize: 9,
-  sell: { title: 'Sell or Rent Out Your Property', text: 'Share your property details and our team will contact you.', action: 'Submit My Property' },
 };
 
 export const projectsPage = {
   title: 'Modern Living and Business Addresses',
   text: 'Residential and commercial high-rise projects by Shakrial Estate & Builders.',
-  enquiry: {
-    title: "Interested in a Project? Let's Talk.",
-    text: 'Ask us for the price or payment plan, or book a site visit at your time.',
-    submit: 'Get Payment Plan',
-  },
   howItWorks: ['Tell us your need', 'Shortlist', 'Site visit', 'Documentation', 'Handover'],
   completed: {
     title: 'Completed Projects',
@@ -138,4 +126,15 @@ export const aboutPage = {
 export const teamPage = {
   title: 'Our Team',
   text: 'The people behind your property decisions in Islamabad and Rawalpindi.',
+};
+
+export const applyPage = {
+  title: 'Tell Us What You Need',
+  text: 'Answer a few quick questions. It takes under a minute, and our team will get back to you with options that match.',
+  nav: 'Apply Now',
+  privacy: 'This opens WhatsApp with your answers ready to send. Nothing is saved on this website.',
+  sentTitle: 'Your request is ready to send',
+  sentText: 'WhatsApp has opened with your answers. Press send there and our team will get back to you shortly.',
+  callTitle: 'Thank you, we have your details',
+  callText: 'Please call us and share these details, and our team will help you from there.',
 };

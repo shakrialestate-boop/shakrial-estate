@@ -12,7 +12,7 @@ import Services from './pages/Services.jsx';
 import About from './pages/About.jsx';
 import Team from './pages/Team.jsx';
 import Contact from './pages/Contact.jsx';
-import Sell from './pages/Sell.jsx';
+import Apply from './pages/Apply.jsx';
 import Faqs from './pages/Faqs.jsx';
 import Privacy from './pages/Privacy.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -42,7 +42,9 @@ export const routes = (
       <Route path="about" element={<About />} />
       <Route path="team" element={<Team />} />
       <Route path="contact" element={<Contact />} />
-      <Route path="sell" element={<Sell />} />
+      <Route path="apply" element={<Apply />} />
+      {/* The old sell form is now a path on the Apply page */}
+      <Route path="sell" element={<Navigate replace to="/apply?need=sell" />} />
       <Route path="faqs" element={<Faqs />} />
       <Route path="privacy" element={<Privacy />} />
       <Route path="*" element={<NotFound />} />

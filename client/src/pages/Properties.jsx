@@ -1,11 +1,9 @@
 import { useSearchParams } from 'react-router-dom';
 import PageHero from '../components/layout/PageHero.jsx';
-import CtaPanel from '../components/layout/CtaPanel.jsx';
 import Section from '../components/ui/Section.jsx';
 import Button from '../components/ui/Button.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import PropertyCard from '../components/cards/PropertyCard.jsx';
-import BannerCard from '../components/cards/BannerCard.jsx';
 import { propertiesPage } from '../data/content.js';
 import { useSite } from '../data/SiteData.jsx';
 import { budgetById, filterProperties, sortProperties } from '../lib/listings.js';
@@ -29,7 +27,7 @@ export default function Properties() {
   };
   const bracket = budgetById(values.budget);
   const sort = params.get('sort') || 'newest';
-  const { pageSize, sell } = propertiesPage;
+  const { pageSize } = propertiesPage;
   const shown = Math.max(pageSize, Number(params.get('show')) || pageSize);
 
   const update = (changes, { keepPage = false } = {}) => {
@@ -92,10 +90,6 @@ export default function Properties() {
         )}
       </Section>
 
-      <Section>
-        <BannerCard level="h2" title={sell.title} text={sell.text} action={<Button to="/sell">{sell.action}</Button>} />
-      </Section>
-      <CtaPanel />
     </>
   );
 }

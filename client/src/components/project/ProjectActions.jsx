@@ -2,26 +2,25 @@ import { Calendar, Download, ExternalLink, MessageCircle } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import { useContact } from '../../hooks/useContact.js';
 import { absoluteUrl, projectPath, safeUrl } from '../../lib/links.js';
-import { composeMessage, messages } from '../../lib/whatsapp.js';
+import { composeMessage } from '../../lib/whatsapp.js';
+import { applyPath } from '../../lib/applyFlow.js';
 
 export default function ProjectActions({ project }) {
   const { wa } = useContact();
   const link = absoluteUrl(projectPath(project));
-  const price = wa(messages.project(project.name, link));
-  const enquire = wa(composeMessage('Hello, I would like to enquire about this project.', { Project: project.name, Link: link }));
+  const invest = applyPath({ need: 'invest', project: project.slug });
   const chat = wa(composeMessage('Hello, I am interested in this project.', { Project: project.name, Link: link }));
-  const visit = wa(composeMessage(messages.siteVisit, { Project: project.name, Link: link }));
   const brochure = safeUrl(project.brochure?.url);
   const pages = (project.links ?? []).filter((l) => l.title && safeUrl(l.url));
 
   return (
     <div className="space-y-3">
-      {price && <Button href={price} className="w-full">Get Payment Plan</Button>}
+      <Button to={invest} className="w-full">Get Payment Plan</Button>
       <div className="flex flex-wrap gap-3">
-        {enquire && <Button size="sm" variant="outline" href={enquire} aria-label={`Enquire about ${project.name} on WhatsApp`}>Enquire</Button>}
+        <Button size="sm" variant="outline" to={invest} aria-label={`Enquire about ${project.name}`}>Enquire</Button>
         {chat && <Button size="sm" variant="outline" icon={MessageCircle} href={chat}>WhatsApp</Button>}
         {brochure && <Button size="sm" variant="outline" icon={Download} href={brochure} target="_blank" rel="noopener noreferrer">Brochure</Button>}
-        {visit && <Button size="sm" variant="outline" icon={Calendar} href={visit}>Book a Site Visit</Button>}
+        <Button size="sm" variant="outline" icon={Calendar} to={applyPath({ need: 'visit', project: project.slug })}>Book a Site Visit</Button>
       </div>
       {pages.length > 0 && (
         <ul aria-label={`More about ${project.name}`} className="flex flex-wrap gap-3">

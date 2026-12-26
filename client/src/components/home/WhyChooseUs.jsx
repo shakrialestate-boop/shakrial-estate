@@ -1,15 +1,11 @@
-import { BadgeCheck, Calendar, Check, Gem, HeartHandshake, MapPinned, ShieldCheck, UserRound } from 'lucide-react';
+import { BadgeCheck, Check, Gem, HeartHandshake, MapPinned, ShieldCheck, UserRound } from 'lucide-react';
 import Section from '../ui/Section.jsx';
 import SectionHeading from '../ui/SectionHeading.jsx';
 import Card from '../ui/Card.jsx';
-import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import IconChip from '../ui/IconChip.jsx';
 import BlurImage from '../ui/BlurImage.jsx';
-import BannerCard from '../cards/BannerCard.jsx';
-import { heroPhotos, homePhotos, siteVisit, whyChooseUs } from '../../data/content.js';
-import { useContact } from '../../hooks/useContact.js';
-import { messages } from '../../lib/whatsapp.js';
+import { heroPhotos, homePhotos, whyChooseUs } from '../../data/content.js';
 import { cx } from '../../lib/cx.js';
 
 function Copy({ title, text, icon, tone }) {
@@ -71,7 +67,6 @@ function Radar() {
 }
 
 export default function WhyChooseUs() {
-  const url = useContact().wa(messages.siteVisit);
   const { trust, quality, satisfaction, local } = whyChooseUs;
 
   return (
@@ -103,13 +98,6 @@ export default function WhyChooseUs() {
         </Card>
       </div>
 
-      <div className="mt-heading">
-        <BannerCard
-          title={siteVisit.title}
-          text={siteVisit.text}
-          action={url && <Button href={url} icon={Calendar}>Book a Site Visit</Button>}
-        />
-      </div>
     </Section>
   );
 }

@@ -11,9 +11,7 @@ import FeatureList from '../components/ui/FeatureList.jsx';
 import Gallery from '../components/ui/Gallery.jsx';
 import ProjectCard from '../components/cards/ProjectCard.jsx';
 import ProjectActions from '../components/project/ProjectActions.jsx';
-import ContactPanel from '../components/home/ContactPanel.jsx';
 import NotFound from './NotFound.jsx';
-import { projectsPage } from '../data/content.js';
 import { useSite } from '../data/SiteData.jsx';
 import { absoluteUrl, projectPath } from '../lib/links.js';
 import { messages } from '../lib/whatsapp.js';
@@ -91,7 +89,6 @@ export default function ProjectDetail() {
         </Section>
       )}
 
-      <ContactPanel copy={projectsPage.enquiry} intro={message} />
       <WhatsAppFab message={message} />
     </>
   );

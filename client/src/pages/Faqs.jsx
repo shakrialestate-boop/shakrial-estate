@@ -1,5 +1,4 @@
 import PageHero from '../components/layout/PageHero.jsx';
-import CtaPanel from '../components/layout/CtaPanel.jsx';
 import Section from '../components/ui/Section.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import { Plus } from 'lucide-react';
@@ -29,7 +28,6 @@ export default function Faqs() {
           <p className="text-muted">No questions have been added yet.</p>
         )}
       </Section>
-      <CtaPanel />
     </>
   );
 }

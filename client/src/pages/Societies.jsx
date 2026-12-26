@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { MapPinned, Search } from 'lucide-react';
 import PageHero from '../components/layout/PageHero.jsx';
-import CtaPanel from '../components/layout/CtaPanel.jsx';
 import Section from '../components/ui/Section.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -66,7 +65,6 @@ export default function Societies() {
           </>
         )}
       </Section>
-      <CtaPanel />
     </>
   );
 }
