@@ -5,7 +5,7 @@ import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import Logo from './Logo.jsx';
 import AnnouncementBar from './AnnouncementBar.jsx';
-import { brand, navLinks } from '../../data/content.js';
+import { applyPage, brand, navLinks } from '../../data/content.js';
 import { useSite } from '../../data/SiteData.jsx';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useScrolled } from '../../hooks/useScrolled.js';
@@ -111,8 +111,8 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <Button to="/contact" size="sm" variant={solid ? 'primary' : 'glass'} className="hidden lg:inline-flex">
-            Contact Us
+          <Button to="/apply" size="sm" variant={solid ? 'primary' : 'glass'} className="hidden lg:inline-flex">
+            {applyPage.nav}
           </Button>
 
           <button
@@ -165,7 +165,10 @@ export default function Navbar() {
                 </Link>
               ))}
             </nav>
-            <Button to="/contact" onClick={close} className="my-6 w-full">Contact Us</Button>
+            <div className="my-6 flex flex-col gap-3">
+              <Button to="/apply" onClick={close} className="w-full">{applyPage.nav}</Button>
+              <Button to="/contact" onClick={close} variant="outline" className="w-full">Contact Us</Button>
+            </div>
             <span aria-hidden="true" className="mx-auto mb-3 block h-1 w-12 bg-border" />
           </div>
         </div>

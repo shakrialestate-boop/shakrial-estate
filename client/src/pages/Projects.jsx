@@ -9,7 +9,6 @@ import StepFlow from '../components/project/StepFlow.jsx';
 import ProjectFeature from '../components/project/ProjectFeature.jsx';
 import CompletedProjectCard from '../components/cards/CompletedProjectCard.jsx';
 import PartnersBanner from '../components/project/PartnersBanner.jsx';
-import ContactPanel from '../components/home/ContactPanel.jsx';
 import { projectsPage } from '../data/content.js';
 import { useSite } from '../data/SiteData.jsx';
 import { useContact } from '../hooks/useContact.js';
@@ -31,7 +30,7 @@ export default function Projects() {
     return () => cancelAnimationFrame(frame);
   }, [linked, projects.length]);
   const chat = useContact().wa(messages.general);
-  const { enquiry, howItWorks } = projectsPage;
+  const { howItWorks } = projectsPage;
 
   return (
     <>
@@ -70,7 +69,6 @@ export default function Projects() {
         <StepFlow steps={howItWorks} />
       </Section>
 
-      <ContactPanel copy={enquiry} intro="Hello, please share the price or payment plan." />
     </>
   );
 }

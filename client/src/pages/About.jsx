@@ -1,6 +1,5 @@
 import { ArrowRight, Building2, Users } from 'lucide-react';
 import PageHero from '../components/layout/PageHero.jsx';
-import CtaPanel from '../components/layout/CtaPanel.jsx';
 import Section from '../components/ui/Section.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -91,7 +90,6 @@ export default function About() {
       )}
 
       <PartnersBanner />
-      <CtaPanel />
     </>
   );
 }

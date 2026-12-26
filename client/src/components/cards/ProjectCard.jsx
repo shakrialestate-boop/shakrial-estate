@@ -4,14 +4,12 @@ import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import CardMedia from './CardMedia.jsx';
-import { useContact } from '../../hooks/useContact.js';
-import { absoluteUrl, projectPath } from '../../lib/links.js';
-import { messages } from '../../lib/whatsapp.js';
+import { projectPath } from '../../lib/links.js';
+import { applyPath } from '../../lib/applyFlow.js';
 
 export default function ProjectCard({ project }) {
   const { name, location, status, photos } = project;
   const path = projectPath(project);
-  const url = useContact().wa(messages.project(name, absoluteUrl(path)));
 
   return (
     <Card as="article" interactive className="relative flex gap-3 p-inset md:flex-col md:gap-0">
@@ -22,12 +20,10 @@ export default function ProjectCard({ project }) {
           <Link to={path} viewTransition className="after:absolute after:inset-0 after:rounded-card">{name}</Link>
         </h3>
         {location && <p className="flex items-center gap-1 text-small text-muted"><Icon as={MapPin} className="text-pop-red" />{location}</p>}
-        {url && (
-          <Button size="sm" href={url} iconAfter={ArrowRight} className="relative z-sticky mt-auto">
-            <span className="md:hidden">Price & plan</span>
-            <span className="hidden md:inline">Get Payment Plan</span>
-          </Button>
-        )}
+        <Button size="sm" to={applyPath({ need: 'invest', project: project.slug })} iconAfter={ArrowRight} className="relative z-sticky mt-auto">
+          <span className="md:hidden">Price & plan</span>
+          <span className="hidden md:inline">Get Payment Plan</span>
+        </Button>
       </div>
     </Card>
   );

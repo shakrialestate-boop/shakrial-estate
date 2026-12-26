@@ -5,8 +5,8 @@ import WhatsAppFab from './WhatsAppFab.jsx';
 import ChatBot from '../chat/ChatBot.jsx';
 import { useScrollToHash } from '../../hooks/useScrollToHash.js';
 
-/** Pages that set their own WhatsApp message render their own button. */
-const ownFab = /^\/(properties|projects)\/[^/]+/;
+/** Pages that set their own WhatsApp message render their own button; the Apply page sends its own. */
+const ownFab = /^\/((properties|projects)\/[^/]+|apply)/;
 
 export default function Layout() {
   const { pathname } = useLocation();

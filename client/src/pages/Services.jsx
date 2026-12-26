@@ -1,17 +1,12 @@
 import { CalendarCheck, FileText, HardHat, Home, KeyRound, Sparkles, Tag } from 'lucide-react';
 import PageHero from '../components/layout/PageHero.jsx';
-import CtaPanel from '../components/layout/CtaPanel.jsx';
 import Section from '../components/ui/Section.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
 import Card from '../components/ui/Card.jsx';
-import Button from '../components/ui/Button.jsx';
 import IconChip, { tones } from '../components/ui/IconChip.jsx';
 import StepFlow from '../components/project/StepFlow.jsx';
-import BannerCard from '../components/cards/BannerCard.jsx';
-import { projectsPage, propertiesPage, servicesIntro, siteVisit } from '../data/content.js';
+import { projectsPage, servicesIntro } from '../data/content.js';
 import { useSite } from '../data/SiteData.jsx';
-import { useContact } from '../hooks/useContact.js';
-import { messages } from '../lib/whatsapp.js';
 import { useTitle } from '../hooks/useTitle.js';
 
 /** Picks an icon from the service title, so new services in admin get one too. */
@@ -29,7 +24,6 @@ const iconFor = (title) => {
 export default function Services() {
   useTitle('Services');
   const { services } = useSite();
-  const visit = useContact().wa(messages.siteVisit);
   return (
     <>
       <PageHero title={servicesIntro.title} text={servicesIntro.text} art="villa" />
@@ -55,13 +49,6 @@ export default function Services() {
         <StepFlow steps={projectsPage.howItWorks} />
       </Section>
 
-      <Section>
-        <div className="space-y-grid">
-          <BannerCard title={siteVisit.title} text={siteVisit.text} action={visit && <Button href={visit}>Book a Site Visit</Button>} />
-          <BannerCard title={propertiesPage.sell.title} text={propertiesPage.sell.text} action={<Button to="/sell">{propertiesPage.sell.action}</Button>} />
-        </div>
-      </Section>
-      <CtaPanel />
     </>
   );
 }

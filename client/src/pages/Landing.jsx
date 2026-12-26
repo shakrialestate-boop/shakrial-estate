@@ -4,7 +4,6 @@ import ProjectsSection from '../components/home/ProjectsSection.jsx';
 import CompletedProjectsHome from '../components/home/CompletedProjectsHome.jsx';
 import SocietiesHome from '../components/home/SocietiesHome.jsx';
 import WhyChooseUs from '../components/home/WhyChooseUs.jsx';
-import ContactPanel from '../components/home/ContactPanel.jsx';
 import { useTitle } from '../hooks/useTitle.js';
 
 export default function Landing() {
@@ -17,7 +16,6 @@ export default function Landing() {
       <SocietiesHome />
       <CompletedProjectsHome />
       <WhyChooseUs />
-      <ContactPanel />
     </>
   );
 }

@@ -17,7 +17,8 @@ import { useContact } from '../hooks/useContact.js';
 import { useTitle } from '../hooks/useTitle.js';
 import { artForType, badgeFor, dateLabel, locationOf, priceLabel, similarProperties, typeLabels } from '../lib/listings.js';
 import { absoluteUrl, propertyPath, safeUrl } from '../lib/links.js';
-import { composeMessage, messages } from '../lib/whatsapp.js';
+import { messages } from '../lib/whatsapp.js';
+import { applyPath } from '../lib/applyFlow.js';
 
 export default function PropertyDetail() {
   const { id } = useParams();
@@ -32,7 +33,7 @@ export default function PropertyDetail() {
   const link = absoluteUrl(propertyPath(property));
   const message = messages.property(property, link);
   const chat = wa(message);
-  const visit = wa(composeMessage(messages.siteVisit, { Property: title, ID: ref, Link: link }));
+  const visit = applyPath({ need: 'visit', about: ref ? `${title} (ID ${ref})` : title });
   const map = safeUrl(mapUrl);
   const location = locationOf(property);
   const similar = similarProperties(properties, property);
@@ -84,7 +85,7 @@ export default function PropertyDetail() {
                   {call && <Button href={call} variant="outline" icon={Phone}>Call</Button>}
                 </div>
               )}
-              {visit && <Button href={visit} icon={Calendar} className="w-full">Book a Site Visit</Button>}
+              <Button to={visit} icon={Calendar} className="w-full">Book a Site Visit</Button>
             </Card>
           </aside>
         </div>

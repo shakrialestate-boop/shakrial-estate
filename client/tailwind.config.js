@@ -156,6 +156,7 @@ export default {
         glow: { '0%, 100%': { opacity: '0.25' }, '50%': { opacity: '1' } },
         shimmer: { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.45' } },
         countdown: { from: { transform: 'scaleX(1)' }, to: { transform: 'scaleX(0)' } },
+        'step-in': { from: { opacity: '0', transform: 'translateY(calc(var(--lift) * -2))' }, to: { opacity: '1', transform: 'none' } },
       },
       animation: {
         drift: 'drift var(--loop-slow) linear infinite',
@@ -163,6 +164,7 @@ export default {
         glow: 'glow var(--loop-fast) ease-in-out infinite',
         shimmer: 'shimmer var(--shimmer) ease-in-out infinite',
         countdown: 'countdown var(--toast-time) linear forwards',
+        'step-in': 'step-in var(--duration-base) var(--ease) both',
       },
     },
   },

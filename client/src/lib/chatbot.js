@@ -366,7 +366,7 @@ function handle(parsed, state, data) {
       return { messages: [{ from: 'bot', text: 'You are welcome! Anything else?', quick: MENU }], state };
     case 'seller':
       return {
-        messages: [{ from: 'bot', text: 'We can help you sell or rent out your property. Fill in the short form and it opens in WhatsApp for our team.', actions: [{ label: 'Sell or rent out', to: '/sell' }], quick: ['Talk to the team'] }],
+        messages: [{ from: 'bot', text: 'We can help you sell or rent out your property. Answer a few quick questions and it opens in WhatsApp for our team.', actions: [{ label: 'Sell or rent out', to: '/apply?need=sell' }], quick: ['Talk to the team'] }],
         state,
       };
     case 'ref': {
