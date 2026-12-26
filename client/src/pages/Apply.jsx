@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, Building2, CalendarCheck, Check, HardHat, Home, KeyRound, MessageCircle, Pencil, Phone, RotateCcw, Tag, TrendingUp,
@@ -15,11 +15,12 @@ import { applyPage } from '../data/content.js';
 import { useSite } from '../data/SiteData.jsx';
 import { useContact } from '../hooks/useContact.js';
 import { useTitle } from '../hooks/useTitle.js';
+import { useStepMotion } from '../hooks/useStepMotion.js';
 import { OTHER_AREA, NOT_SURE, answer, answersFromLink, buildMessage, pathFor, summaryOf, wantsExactLocation } from '../lib/applyFlow.js';
 import { cx } from '../lib/cx.js';
 
 const serviceIcons = { buy: Home, sell: Tag, rent: KeyRound, rentout: Building2, build: HardHat, invest: TrendingUp, visit: CalendarCheck };
-const ADVANCE_DELAY = 180; // long enough to see the choice light up
+const SELECT_HOLD = 140; // the chosen box fills in before the question moves on
 
 function OptionButton({ option, selected, onPick, index, look }) {
   if (look === 'cards') {
@@ -29,16 +30,15 @@ function OptionButton({ option, selected, onPick, index, look }) {
         onClick={onPick}
         aria-pressed={selected}
         className={cx(
-          'flex w-full items-center gap-4 rounded-card border bg-white p-4 text-left transition md:p-card',
-          selected ? 'border-navy shadow-raised' : 'border-transparent hover:border-text',
+          'flex w-full flex-col items-center justify-start gap-3 rounded-card border p-4 text-center transition-colors duration-base md:p-card',
+          selected ? 'border-navy bg-navy text-white' : 'border-transparent bg-white pointer-fine:hover:border-text',
         )}
       >
-        <IconChip icon={serviceIcons[option.value] ?? Home} tone={tones[index % tones.length]} on="white" />
-        <span className="min-w-0 flex-1">
+        <IconChip icon={serviceIcons[option.value] ?? Home} tone={tones[index % tones.length]} on={selected ? 'surface' : 'white'} />
+        <span>
           <span className="block text-title">{option.label}</span>
-          {option.hint && <span className="mt-1 block text-small text-muted">{option.hint}</span>}
+          {option.hint && <span className={cx('mt-1 block text-small transition-colors duration-base', selected ? 'text-on-dark-muted' : 'text-muted')}>{option.hint}</span>}
         </span>
-        <Icon as={selected ? Check : ArrowRight} className={selected ? 'text-pop-green' : 'text-muted'} />
       </button>
     );
   }
@@ -48,15 +48,12 @@ function OptionButton({ option, selected, onPick, index, look }) {
       onClick={onPick}
       aria-pressed={selected}
       className={cx(
-        'flex min-h-control w-full items-center justify-between gap-3 rounded-card border px-4 py-3 text-left transition md:px-5',
-        selected ? 'border-navy bg-navy text-white' : 'border-transparent bg-white hover:border-text',
+        'flex min-h-control w-full flex-col items-center justify-center rounded-card border px-4 py-3 text-center transition-colors duration-base md:px-5',
+        selected ? 'border-navy bg-navy text-white' : 'border-transparent bg-white pointer-fine:hover:border-text',
       )}
     >
-      <span className="min-w-0">
-        <span className="block text-body font-regular">{option.label}</span>
-        {option.hint && <span className={cx('mt-1 block text-small', selected ? 'text-on-dark-muted' : 'text-muted')}>{option.hint}</span>}
-      </span>
-      {selected && <Icon as={Check} />}
+      <span className="block text-body font-regular">{option.label}</span>
+      {option.hint && <span className={cx('mt-1 block text-small transition-colors duration-base', selected ? 'text-on-dark-muted' : 'text-muted')}>{option.hint}</span>}
     </button>
   );
 }
@@ -65,12 +62,13 @@ function OptionButton({ option, selected, onPick, index, look }) {
 const columnsFor = (count) => (count <= 2 ? '' : [3, 5, 6, 9].includes(count) ? 'md:grid-cols-3' : 'md:grid-cols-4');
 
 function OptionGrid({ step, current, onPick }) {
+  // current: the stored answer, or the option just tapped
   const hinted = step.options.some((opt) => opt.hint);
   return (
     <ul
       className={cx(
         'grid gap-3',
-        step.look === 'cards' ? 'sm:grid-cols-2 xl:grid-cols-3'
+        step.look === 'cards' ? 'grid-cols-2 md:grid-cols-3 xl:grid-cols-4'
           : hinted ? 'sm:grid-cols-2'
             // Area names run long: never more than three across
             : step.look === 'location' ? 'grid-cols-2 md:grid-cols-3'
@@ -232,50 +230,66 @@ export default function Apply() {
   const rows = summaryOf(answers, ctx);
   const panel = useRef(null);
   const heading = useRef(null);
+  const fill = useRef(null);
   const timer = useRef(null);
-  const mounted = useRef(false);
-
-  // Each new step: move focus to its question, and bring the panel back into view on phones
-  useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
-    heading.current?.focus({ preventScroll: true });
-    const top = panel.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0) panel.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [step?.id, sent]);
+  const [picked, setPicked] = useState(null); // { stepId, value } while the tapped box fills in
+  const { stage, content, run } = useStepMotion();
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const goTo = (stepId) => {
+  // Progress glides instead of jumping segment by segment
+  const progress = sent ? 1 : (index + 1) / bar.length;
+  useLayoutEffect(() => {
+    if (fill.current) fill.current.style.transform = `scaleX(${progress})`;
+  }, [progress]);
+
+  // After each move: focus the new question, and bring the panel back into view if it scrolled away (phones)
+  const settle = () => {
+    heading.current?.focus({ preventScroll: true });
+    const top = panel.current?.getBoundingClientRect().top ?? 0;
+    const headerHeight = document.querySelector('header')?.offsetHeight ?? 0;
+    if (top < headerHeight) panel.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const goTo = (stepId, direction = -1) => {
     clearTimeout(timer.current);
     const i = path.findIndex((s) => s.id === stepId);
-    if (i >= 0) setIndex(i);
-    setSent(null);
+    run(() => {
+      if (i >= 0) setIndex(i);
+      setSent(null);
+      setPicked(null);
+    }, direction, settle);
   };
 
   const choose = (choice, { advanceNow = false } = {}) => {
     clearTimeout(timer.current);
     const next = answer(answers, step.id, choice, ctx);
-    setAnswers(next);
-    const advance = () => setIndex(pathFor(next, ctx).findIndex((s) => s.id === step.id) + 1);
+    const nextIndex = pathFor(next, ctx).findIndex((s) => s.id === step.id) + 1;
+    setPicked({ stepId: step.id, value: choice.value });
+    const advance = () => run(() => {
+      setAnswers(next);
+      setIndex(nextIndex);
+      setPicked(null);
+    }, 1, settle);
     if (advanceNow) advance();
-    else timer.current = setTimeout(advance, ADVANCE_DELAY);
+    else timer.current = setTimeout(advance, SELECT_HOLD);
   };
 
   const submit = (values) => {
     setContact(values);
     const link = wa(buildMessage(answers, values, ctx));
+    // Opened straight from the tap, or pop-up blockers stop it
     if (link) window.open(link, '_blank', 'noopener,noreferrer');
-    setSent({ link });
+    run(() => setSent({ link }), 1, settle);
   };
 
-  const restart = () => {
+  const restart = () => run(() => {
     setAnswers({});
     setIndex(0);
     setSent(null);
-  };
+  }, -1, settle);
+
+  const shown = picked?.stepId === step.id ? { value: picked.value } : answers[step.id];
 
   return (
     <>
@@ -283,73 +297,85 @@ export default function Apply() {
       <Section>
         <div className="grid items-start gap-grid lg:grid-cols-3">
           <div ref={panel} className="scroll-mt-header rounded-panel bg-surface p-panel lg:col-span-2">
-            {sent ? (
-              <div key="sent" className="animate-step-in space-y-5">
-                <IconChip icon={Check} tone="green" on="surface" />
-                <h2 ref={heading} tabIndex={-1} className="text-h3 outline-none">
-                  {sent.link ? applyPage.sentTitle : applyPage.callTitle}
-                </h2>
-                <p className="max-w-measure text-muted">{sent.link ? applyPage.sentText : applyPage.callText}</p>
-                <Summary rows={rows} about={about} onEdit={goTo} className="rounded-card bg-white p-4 md:p-card lg:hidden" />
-                <div className="flex flex-wrap gap-3">
-                  {sent.link && <Button href={sent.link} variant="whatsapp" icon={MessageCircle}>Open WhatsApp Again</Button>}
-                  {call && <Button href={call} variant={sent.link ? 'outline' : 'primary'} icon={Phone}>{sent.link ? 'Call Us' : phone}</Button>}
-                  <Button variant="outline" icon={RotateCcw} onClick={restart}>Start Over</Button>
-                </div>
-              </div>
-            ) : (
+            {/* Everything inside glides to its new height, so nothing in the panel jumps */}
+            <div ref={stage}>
+            {!sent && (
               <>
-                <div className="mb-6 flex items-center justify-between gap-4">
-                  {index > 0 ? (
-                    <button type="button" onClick={() => goTo(path[index - 1].id)} className="inline-flex min-h-control-sm items-center gap-2 rounded-pill pr-3 text-small transition-colors hover:text-pop-blue">
-                      <Icon as={ArrowLeft} /> Back
-                    </button>
-                  ) : <span />}
+                <div className="mb-6 flex min-h-control-sm items-center justify-between gap-4">
+                  <button
+                    type="button"
+                    onClick={() => index > 0 && goTo(path[index - 1].id)}
+                    tabIndex={index > 0 ? 0 : -1}
+                    aria-hidden={index > 0 ? undefined : 'true'}
+                    className={cx(
+                      'inline-flex min-h-control-sm items-center gap-2 rounded-pill pr-3 text-small transition duration-base hover:text-pop-blue',
+                      index > 0 ? 'opacity-100' : 'pointer-events-none opacity-0',
+                    )}
+                  >
+                    <Icon as={ArrowLeft} /> Back
+                  </button>
                   <p className="text-small tabular-nums text-muted" aria-live="polite">
                     Step {index + 1}{answers.need && ` of ${path.length}`}
                   </p>
                 </div>
-                <ol aria-hidden="true" className="mb-8 flex gap-1">
-                  {bar.map((s, i) => (
-                    <li key={s.id} className={cx('h-1 flex-1 rounded-pill transition-colors duration-base', i <= index ? 'bg-navy' : 'bg-border')} />
-                  ))}
-                </ol>
-
-                {rows.length > 0 && (
-                  <ul aria-label="Your answers" className="mb-6 flex flex-wrap gap-2 lg:hidden">
-                    {about && <li className="rounded-pill bg-white px-3 py-1 text-small text-muted">{about}</li>}
-                    {rows.map((row) => (
-                      <li key={row.id}>
-                        <button type="button" onClick={() => goTo(row.id)} aria-label={`${row.label}: ${row.value}. Change`} className="rounded-pill bg-white px-3 py-1 text-small transition-colors hover:bg-navy hover:text-white">
-                          {row.value}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                <div key={step.id} className="animate-step-in">
-                  <h2 ref={heading} tabIndex={-1} className="text-h3 outline-none">{step.title}</h2>
-                  {step.hint && <p className="mt-2 text-muted">{step.hint}</p>}
-                  <div className="mt-6">
-                    {step.look === 'contact' ? (
-                      <ContactStep onSubmit={submit} initial={contact} canWhatsapp={Boolean(wa(''))} />
-                    ) : step.look === 'location' ? (
-                      <LocationStep step={step} current={answers[step.id]} answers={answers} onAnswer={choose} />
-                    ) : (
-                      <OptionGrid step={step} current={answers[step.id]} onPick={choose} />
-                    )}
-                  </div>
+                <div aria-hidden="true" className="mb-8 h-1 overflow-hidden rounded-pill bg-border">
+                  <div ref={fill} className="h-1 origin-left scale-x-0 rounded-pill bg-navy transition-transform duration-sheet" />
                 </div>
               </>
             )}
+
+              {sent ? (
+                <div key="sent" ref={content} className="space-y-5">
+                  <IconChip icon={Check} tone="green" on="surface" />
+                  <h2 ref={heading} tabIndex={-1} className="text-h3 outline-none">
+                    {sent.link ? applyPage.sentTitle : applyPage.callTitle}
+                  </h2>
+                  <p className="max-w-measure text-muted">{sent.link ? applyPage.sentText : applyPage.callText}</p>
+                  <Summary rows={rows} about={about} onEdit={(id) => goTo(id)} className="rounded-card bg-white p-4 md:p-card lg:hidden" />
+                  <div className="flex flex-wrap gap-3">
+                    {sent.link && <Button href={sent.link} variant="whatsapp" icon={MessageCircle}>Open WhatsApp Again</Button>}
+                    {call && <Button href={call} variant={sent.link ? 'outline' : 'primary'} icon={Phone}>{sent.link ? 'Call Us' : phone}</Button>}
+                    <Button variant="outline" icon={RotateCcw} onClick={restart}>Start Over</Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {rows.length > 0 && (
+                    <ul aria-label="Your answers" className="mb-6 flex flex-wrap gap-2 lg:hidden">
+                      {about && <li className="rounded-pill bg-white px-3 py-1 text-small text-muted">{about}</li>}
+                      {rows.map((row) => (
+                        <li key={row.id}>
+                          <button type="button" onClick={() => goTo(row.id)} aria-label={`${row.label}: ${row.value}. Change`} className="rounded-pill bg-white px-3 py-1 text-small transition-colors pointer-fine:hover:bg-navy pointer-fine:hover:text-white">
+                            {row.value}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div key={step.id} ref={content}>
+                    <h2 ref={heading} tabIndex={-1} className="text-h3 outline-none">{step.title}</h2>
+                    {step.hint && <p className="mt-2 text-muted">{step.hint}</p>}
+                    <div className="mt-6">
+                      {step.look === 'contact' ? (
+                        <ContactStep onSubmit={submit} initial={contact} canWhatsapp={Boolean(wa(''))} />
+                      ) : step.look === 'location' ? (
+                        <LocationStep step={step} current={answers[step.id]} answers={answers} onAnswer={choose} />
+                      ) : (
+                        <OptionGrid step={step} current={shown} onPick={choose} />
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
           <aside aria-label="Your request" className="hidden lg:sticky lg:top-header lg:block">
             <Card tone="outline" className="space-y-5 p-card">
               <h2 className="text-title">Your request</h2>
               {rows.length || about
-                ? <Summary rows={rows} about={about} onEdit={goTo} />
+                ? <Summary rows={rows} about={about} onEdit={(id) => goTo(id)} />
                 : <p className="text-small text-muted">Your answers will appear here as you go.</p>}
               {call && (
                 <p className="border-t pt-5 text-small text-muted">
