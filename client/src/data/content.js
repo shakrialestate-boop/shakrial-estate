@@ -30,7 +30,7 @@ export const footerColumns = [
   {
     title: 'Company',
     links: [
-      { label: 'Apply Now', to: '/apply' },
+      { label: 'Buy / Sell / Build', to: '/apply' },
       { label: 'Sell or Rent Out Your Property', to: '/apply?need=sell' },
       { label: 'Contact', to: '/contact' },
       { label: 'FAQs', to: '/faqs', needs: 'faqs' },
@@ -131,7 +131,7 @@ export const teamPage = {
 export const applyPage = {
   title: 'Tell Us What You Need',
   text: 'Answer a few quick questions. It takes under a minute, and our team will get back to you with options that match.',
-  nav: 'Apply Now',
+  nav: 'Buy / Sell / Build',
   privacy: 'This opens WhatsApp with your answers ready to send. Nothing is saved on this website.',
   sentTitle: 'Your request is ready to send',
   sentText: 'WhatsApp has opened with your answers. Press send there and our team will get back to you shortly.',

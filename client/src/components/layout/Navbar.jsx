@@ -89,7 +89,7 @@ export default function Navbar() {
       >
         <AnnouncementBar />
         <div className="container-page flex h-navbar items-center justify-between gap-6">
-          <Link to="/" viewTransition className="flex items-center gap-3">
+          <Link to="/" viewTransition className="flex shrink-0 items-center gap-3 whitespace-nowrap">
             <Logo />
             <span className="leading-none">
               <span className="block text-body font-medium leading-none">{brand.shortName}</span>
@@ -97,7 +97,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <nav aria-label="Main" className="hidden gap-8 lg:flex">
+          <nav aria-label="Main" className="hidden gap-5 lg:flex xl:gap-8">
             {links.map((link) => (
               <Link
                 key={link.to}
@@ -111,7 +111,7 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <Button to="/apply" size="sm" variant={solid ? 'primary' : 'glass'} className="hidden lg:inline-flex">
+          <Button to="/apply" size="sm" variant={solid ? 'primary' : 'glass'} className="hidden shrink-0 whitespace-nowrap lg:inline-flex">
             {applyPage.nav}
           </Button>
 
